@@ -1,0 +1,19 @@
+{
+  "_note": "hvoyai /en/ link targets used by PlanVersus. Each URL was fetched on 2026-12-08 and returned HTTP 200 with a matching English title. official-plans plan pages follow /en/official-plans/<productKey>/<planKey>/ (12 of 12 verified) and leaderboard pages /en/leaderboard/<modelSlug>/ (12 of 12 verified); those two patterns are generated from the data. The fixed URLs below are the only other hvoyai targets allowed. Generator and verifier both read this file.",
+  "verifiedAt": "2026-12-08",
+  "home": "https://www.hvoyai.com/en/",
+  "codingPlansHub": "https://www.hvoyai.com/en/coding-plans/",
+  "compareHub": "https://www.hvoyai.com/en/coding-plans/compare/",
+  "leaderboardHub": "https://www.hvoyai.com/en/leaderboard/",
+  "codingPlanProduct": {
+    "claude": "https://www.hvoyai.com/en/coding-plans/anthropic_claude/product_subscription/",
+    "chatgpt": "https://www.hvoyai.com/en/coding-plans/openai_codex/product_subscription/"
+  },
+  "compare": {
+    "claude-pro|claude-max-5x": "https://www.hvoyai.com/en/coding-plans/compare/anthropic-claude-product-subscription-pro-vs-anthropic-claude-product-subscription-max-5x/",
+    "claude-max-5x|claude-max-20x": "https://www.hvoyai.com/en/coding-plans/compare/anthropic-claude-product-subscription-max-5x-vs-anthropic-claude-product-subscription-max-20x/",
+    "claude-pro|chatgpt-plus": "https://www.hvoyai.com/en/coding-plans/compare/anthropic-claude-product-subscription-pro-vs-openai-codex-product-subscription-plus/",
+    "chatgpt-plus|chatgpt-pro-100": "https://www.hvoyai.com/en/coding-plans/compare/openai-codex-product-subscription-plus-vs-openai-codex-product-subscription-pro-5x/",
+    "chatgpt-pro-100|chatgpt-pro-200": "https://www.hvoyai.com/en/coding-plans/compare/openai-codex-product-subscription-pro-5x-vs-openai-codex-product-subscription-pro-20x/"
+  }
+}

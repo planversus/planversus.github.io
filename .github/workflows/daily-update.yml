@@ -1,0 +1,75 @@
+name: daily-rebuild
+
+# Static, SEO-friendly publishing: data is fetched here at build time from
+# hvoyai's official-plans endpoint (Claude, ChatGPT, Gemini) and
+# hvoyai/awesome-ai-api (model-leaderboards.json + relay-site-details.json),
+# baked into fully pre-rendered HTML, checked by the 20-item gate (SEO 7 + GEO 7
+# + FUNNEL 5 + WORD 1) and its negative test, and committed once a day. Pages
+# never fetch content at runtime.
+#
+# Cron 05:47 UTC: after hvoyai's 08:10 Beijing (00:10 UTC) refresh, 30 minutes
+# after site 6 (05:17) and off GitHub's busy :00 window.
+
+on:
+  schedule:
+    - cron: "47 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-rebuild
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Sync data snapshots
+        run: node scripts/sync-data.mjs --allow-stale
+
+      # Build outside the checkout: rsync --delete into ./ would otherwise delete
+      # a dist/ that sits inside the destination while copying from it.
+      - name: Build static site
+        run: node scripts/generate-site.mjs "$RUNNER_TEMP/site"
+
+      - name: Verify against SEO/GEO/FUNNEL gate
+        run: node scripts/verify-build.mjs "$RUNNER_TEMP/site"
+
+      - name: Negative test of the gate
+        run: node scripts/negative-test.mjs "$RUNNER_TEMP/site"
+
+      - name: Publish the build to the repository root
+        run: |
+          set -euo pipefail
+          # BingSiteAuth.xml is added by hand at push time and is not in the build; keep it.
+          rsync -a --delete \
+            --exclude '.git' --exclude '.github' \
+            --exclude 'scripts' --exclude 'reference' \
+            --exclude 'NOTES.md' --exclude 'README.md' \
+            --exclude 'BingSiteAuth.xml' \
+            "$RUNNER_TEMP/site/" ./
+
+      - name: Commit and push if anything changed
+        run: |
+          set -euo pipefail
+          git config user.name "planversus-bot"
+          git config user.email "planversus-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing changed"
+          else
+            git commit -m "daily: rebuild from $(date -u +%F) data snapshot"
+            git push
+          fi

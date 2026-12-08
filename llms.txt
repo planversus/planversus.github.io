@@ -1,0 +1,76 @@
+# PlanVersus
+
+> PlanVersus compares official AI subscriptions (Claude, ChatGPT, Google AI / Gemini) with the pay-as-you-go cost of the same models through AI API relays. Every relay cost is for a fixed 50M input + 10M output tokens a month on one model. Data from Hvoy AI (hvoyai.com), updated 2026-12-08.
+
+## Key facts
+- Plans compared: 12 (Claude 3, ChatGPT 5, Gemini 4)
+- Regions with official prices: 76
+- Models with relay costs: 12
+- Comparison pages: 23
+- Usage assumption: 50M input + 10M output tokens a month
+- Subscription prices verified: 2026-12-07
+- Relay price window: 2026-12-02 to 2026-12-08 (Asia/Shanghai)
+- USD rate: ¥6.6657 per $1 (2026-12-07)
+- Coding-plan quotas: not in the data; not shown or estimated
+
+## US prices (official web, per month)
+- Claude Pro: $20.00; cheapest region New Zealand NZD 34.78 (about $18.78)
+- Claude Max 5x: $100.00; cheapest region New Zealand NZD 173.91 (about $93.92)
+- Claude Max 20x: $200.00; cheapest region New Zealand NZD 347.83 (about $187.84)
+- ChatGPT Go: $8.00; cheapest region Indonesia IDR 75,000 (about $4.08)
+- ChatGPT Plus: $20.00; cheapest region Philippines PHP 1,100 (about $17.14)
+- ChatGPT Pro 100: $100.00; cheapest region Brazil BRL 525 (about $92.30)
+- ChatGPT Pro 200: $200.00; cheapest region Philippines PHP 9,990 (about $155.67)
+- ChatGPT Pro 500: $500.00; cheapest region Mexico MXN 8,500 (about $429.21)
+- Google AI Plus: $4.99; cheapest region Bolivia BOB 34.99 (about $2.92)
+- Google AI Pro: $19.99; cheapest region Bolivia BOB 139.99 (about $11.67)
+- Google AI Ultra 100: $99.99; cheapest region India INR 6,500 (about $70.10)
+- Google AI Ultra 200: $199.99; cheapest region Bolivia BOB 1,399.99 (about $116.74)
+
+## Monthly AI API relay cost at 50M input + 10M output tokens a month
+- GPT-6.2 Sol: lowest $1.20, median $4.50 (88 passing offers); implied official API $201.03
+- GPT-6.2 Astra: lowest $4.80, median $18.00 (87 passing offers); implied official API $804.12
+- GPT-6 Astra: lowest $6.00, median $22.50 (81 passing offers); implied official API $1,005.15
+- GPT 6.1 Sol: lowest $1.20, median $5.40 (77 passing offers); implied official API $201.03
+- GPT 6 Sol: lowest $1.20, median $6.00 (63 passing offers); implied official API $201.03
+- Claude Opus 5.5: lowest $7.20, median $63.07 (56 passing offers); implied official API $452.32
+- Claude Sonnet 5.5: lowest $3.60, median $36.01 (41 passing offers); implied official API $202.09
+- Claude Fable 5.2: lowest $18.00, median $144.02 (38 passing offers); implied official API $808.45
+- Claude Fable 5.1: lowest $18.00, median $180.03 (37 passing offers); implied official API $1,010.58
+- GPT-6.1 Terra: lowest $0.90, median $3.75 (30 passing offers); implied official API $100.36
+- Gemini 4 Carbon: lowest $15.00, median $27.00 (14 passing offers); implied official API $402.06
+- Gemini 4 Neon: lowest $12.15, median $27.00 (13 passing offers); implied official API $301.54
+
+## Pages
+- [Home: all plans and relay costs](https://planversus.github.io/)
+- [Claude subscription vs API](https://planversus.github.io/claude/)
+- [ChatGPT subscription vs API](https://planversus.github.io/chatgpt/)
+- [Gemini subscription vs API](https://planversus.github.io/gemini/)
+- [All comparisons](https://planversus.github.io/vs/)
+- [Claude Pro vs Claude Max 5x](https://planversus.github.io/vs/claude-pro-vs-claude-max-5x/)
+- [Claude Max 5x vs Claude Max 20x](https://planversus.github.io/vs/claude-max-5x-vs-claude-max-20x/)
+- [ChatGPT Go vs ChatGPT Plus](https://planversus.github.io/vs/chatgpt-go-vs-chatgpt-plus/)
+- [ChatGPT Plus vs ChatGPT Pro 100](https://planversus.github.io/vs/chatgpt-plus-vs-chatgpt-pro-100/)
+- [ChatGPT Pro 100 vs ChatGPT Pro 200](https://planversus.github.io/vs/chatgpt-pro-100-vs-chatgpt-pro-200/)
+- [ChatGPT Pro 200 vs ChatGPT Pro 500](https://planversus.github.io/vs/chatgpt-pro-200-vs-chatgpt-pro-500/)
+- [Google AI Plus vs Google AI Pro](https://planversus.github.io/vs/google-ai-plus-vs-google-ai-pro/)
+- [Google AI Pro vs Google AI Ultra 200](https://planversus.github.io/vs/google-ai-pro-vs-google-ai-ultra-200/)
+- [Google AI Ultra 100 vs Google AI Ultra 200](https://planversus.github.io/vs/google-ai-ultra-100-vs-google-ai-ultra-200/)
+- [Claude Pro vs ChatGPT Plus](https://planversus.github.io/vs/claude-pro-vs-chatgpt-plus/)
+- [Claude Pro vs Google AI Pro](https://planversus.github.io/vs/claude-pro-vs-google-ai-pro/)
+- [ChatGPT Plus vs Google AI Pro](https://planversus.github.io/vs/chatgpt-plus-vs-google-ai-pro/)
+- [Claude Max 5x vs ChatGPT Pro 100](https://planversus.github.io/vs/claude-max-5x-vs-chatgpt-pro-100/)
+- [Claude Max 20x vs ChatGPT Pro 200](https://planversus.github.io/vs/claude-max-20x-vs-chatgpt-pro-200/)
+- [Claude Max 20x vs Google AI Ultra 200](https://planversus.github.io/vs/claude-max-20x-vs-google-ai-ultra-200/)
+- [ChatGPT Pro 200 vs Google AI Ultra 200](https://planversus.github.io/vs/chatgpt-pro-200-vs-google-ai-ultra-200/)
+- [Claude Pro vs API](https://planversus.github.io/vs/claude-pro-vs-api/)
+- [Claude Max 5x vs API](https://planversus.github.io/vs/claude-max-5x-vs-api/)
+- [Claude Max 20x vs API](https://planversus.github.io/vs/claude-max-20x-vs-api/)
+- [ChatGPT Plus vs API](https://planversus.github.io/vs/chatgpt-plus-vs-api/)
+- [ChatGPT Pro 100 vs API](https://planversus.github.io/vs/chatgpt-pro-100-vs-api/)
+- [ChatGPT Pro 200 vs API](https://planversus.github.io/vs/chatgpt-pro-200-vs-api/)
+- [Google AI Pro vs API](https://planversus.github.io/vs/google-ai-pro-vs-api/)
+- [Method](https://planversus.github.io/method/)
+
+## Source
+- Hvoy AI: https://www.hvoyai.com/en/

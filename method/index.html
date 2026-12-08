@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subscription vs API Cost Method: Usage Assumption, Sources and Limits | PlanVersus</title>
+<meta name="description" content="How PlanVersus compares AI subscriptions with AI API relay pay-as-you-go: the fixed 50M input + 10M output tokens a month assumption, which offers count, currency conversion and what the data does not cover.">
+<link rel="canonical" href="https://planversus.github.io/method/">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<link rel="alternate" hreflang="en" href="https://planversus.github.io/method/">
+<link rel="alternate" hreflang="x-default" href="https://planversus.github.io/method/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PlanVersus">
+<meta property="og:title" content="Subscription vs API Cost Method: Usage Assumption, Sources and Limits">
+<meta property="og:description" content="How PlanVersus compares AI subscriptions with AI API relay pay-as-you-go: the fixed 50M input + 10M output tokens a month assumption, which offers count, currency conversion and what the data does not cover.">
+<meta property="og:url" content="https://planversus.github.io/method/">
+<meta property="og:image" content="https://planversus.github.io/og-image.svg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Subscription vs API Cost Method: Usage Assumption, Sources and Limits">
+<meta name="twitter:description" content="How PlanVersus compares AI subscriptions with AI API relay pay-as-you-go: the fixed 50M input + 10M output tokens a month assumption, which offers count, currency conversion and what the data does not cover.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://planversus.github.io/method/#page","url":"https://planversus.github.io/method/","name":"Subscription vs API Cost Method: Usage Assumption, Sources and Limits","description":"How PlanVersus compares AI subscriptions with AI API relay pay-as-you-go: the fixed 50M input + 10M output tokens a month assumption, which offers count, currency conversion and what the data does not cover.","inLanguage":"en","dateModified":"2026-12-08","isPartOf":{"@id":"https://planversus.github.io/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://planversus.github.io/"},{"@type":"ListItem","position":2,"name":"Method","item":"https://planversus.github.io/method/"}]},{"@type":"Dataset","name":"PlanVersus cost method","description":"How PlanVersus compares AI subscriptions with AI API relay pay-as-you-go: the fixed 50M input + 10M output tokens a month assumption, which offers count, currency conversion and what the data does not cover.","url":"https://planversus.github.io/method/","creator":{"@type":"Organization","name":"Hvoy AI","url":"https://www.hvoyai.com/en/"},"dateModified":"2026-12-08","inLanguage":"en","temporalCoverage":"2026-12-02/2026-12-08","isAccessibleForFree":true,"variableMeasured":["official subscription price per month","relay pay-as-you-go cost for 50M input + 10M output tokens a month"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why a fixed usage instead of my own?","acceptedAnswer":{"@type":"Answer","text":"Subscriptions and per-token APIs are only comparable at a stated usage. A single fixed figure (50M input + 10M output tokens a month) keeps every page consistent. Costs are linear, so multiply by your own usage divided by 50M input and 10M output tokens."}},{"@type":"Question","name":"Why only offers that passed their latest test?","acceptedAnswer":{"@type":"Answer","text":"A relay offer that failed its latest test may not deliver the model it advertises. Counting only passing offers keeps the lowest and median prices tied to working routes."}},{"@type":"Question","name":"What is the implied official API rate?","acceptedAnswer":{"@type":"Answer","text":"Hvoy AI publishes each relay offer's price as a share of the official API price. Dividing the relay price by that share gives the official per-token price; PlanVersus takes the median across offers and applies the same fixed usage."}}]}]}</script>
+</head>
+<body>
+<header class="masthead"><a class="brand" href="/">Plan<span>Versus</span></a>
+<nav aria-label="Main"><a href="/">Home</a><a href="/claude/">Claude plans</a><a href="/chatgpt/">ChatGPT plans</a><a href="/gemini/">Gemini plans</a><a href="/vs/">All comparisons</a><a href="/method/" aria-current="page">Method</a></nav></header>
+<main>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span>Method</span></nav>
+<h1>How PlanVersus compares subscriptions with the API</h1>
+<p class="stamp">Data updated: <time datetime="2026-12-08">2026-12-08</time> · subscription prices verified 2026-12-07 · relay prices from the 2026-12-02 to 2026-12-08 window (Asia/Shanghai)</p>
+<div class="answer" id="summary"><p>PlanVersus compares 12 official subscription plans with the per-token cost of the same model families through AI API relays. Every relay cost is for 50M input + 10M output tokens a month on one model, at offers that passed their latest test. Subscription prices are Hvoy AI's official web prices for 76 regions; dollars use ¥6.6657 per $1 (2026-12-07). Example: GPT-6.2 Sol costs <span data-fact="med:gpt62sol">$4.50</span> a month at the median relay offer.</p></div>
+<p class="cta-row"><a href="https://www.hvoyai.com/en/leaderboard/" class="cta">AI API relay rankings on Hvoy AI</a> <a href="https://www.hvoyai.com/en/coding-plans/" class="cta alt">AI coding plan quotas on Hvoy AI</a></p>
+<p class="assume" id="assumption"><strong>Usage assumption.</strong> Every relay cost on this page is for 50M input + 10M output tokens a month on one model, priced at AI API relay offers that passed their latest test in hvoyai's data. Dollar figures use ¥6.6657 per $1 (rate dated 2026-12-07). Your own usage will differ; the <a href="/method/">cost method</a> explains how to rescale.</p>
+<section id="usage"><h2>The usage assumption</h2>
+<p>All relay costs use 50 million input tokens and 10 million output tokens per month on a single model. Monthly cost = input price per 1M tokens × 50 + output price per 1M tokens × 10. The figure is a fixed reference, not a measurement of anyone's real usage, and it is repeated on every page so that no number is quoted without it.</p>
+<p>The "buys about" figures run the formula backwards: a plan's US price divided by a model's median monthly relay cost gives a share of the fixed usage, which is then shown as input and output tokens in the same 50:10 mix.</p>
+</section>
+<section id="plans"><h2>Subscription prices</h2>
+<ul>
+<li>Source: Hvoy AI's official-plans data for Claude, ChatGPT, Gemini, monthly plans only, prices verified up to 2026-12-07.</li>
+<li>US price: the official web price in the United States. App Store prices are shown separately where they exist.</li>
+<li>Cheapest region: the lowest official web price across all listed regions after conversion to US dollars. Prices billed in USD are used as-is; other currencies use Hvoy AI's CNY conversion divided by ¥6.6657 per $1. Tax treatment varies by region and is not adjusted.</li>
+<li>Only prices marked available, with a valid exchange rate and not stale, count.</li>
+</ul>
+</section>
+<section id="relay"><h2>AI API relay costs</h2>
+<ul>
+<li>Source: Hvoy AI's open relay dataset (hvoyai/awesome-ai-api), measurement window 2026-12-02 to 2026-12-08 (Asia/Shanghai). Prices are in CNY per 1M tokens and converted to USD at the same rate.</li>
+<li>An offer counts if it has a price and passed its latest test. Lowest = the cheapest such offer for the fixed usage; median = the middle of all such offers.</li>
+<li>Model families: Claude models for Claude; GPT models for ChatGPT; Gemini models for Gemini. Each product's reference model is the family model with the most passing offers (Claude: Claude Opus 5.5; ChatGPT: GPT-6.2 Sol; Gemini: Gemini 4 Carbon).</li>
+<li>Image and video models are excluded; they are not priced per chat token in a comparable way.</li>
+<li>Relay prices are observed by Hvoy AI's independent monitoring; this site publishes no per-relay testing detail.</li>
+</ul>
+</section>
+<section id="limits"><h2>What the data does not cover</h2>
+<ul>
+<li><strong>Coding-plan quotas.</strong> The usage each subscription includes is not in the data. PlanVersus does not estimate it, so no page claims a plan is "worth" its price in tokens; pages compare price at a fixed usage only.</li>
+<li><strong>Products without plan data.</strong> Only products with official-plan prices get pages. Codex has no separate plan entry in the data, so there is no Codex page; ChatGPT plans are covered as listed.</li>
+<li><strong>Exchange rates and taxes.</strong> One USD rate is used throughout; local taxes are as listed by region.</li>
+</ul>
+</section>
+<section id="refresh"><h2>Refresh</h2>
+<p>The site is rebuilt once a day after Hvoy AI's data refresh. Each build fetches the data, regenerates every page as static HTML and runs a 20-item check that recomputes every number on the site from the source before publishing.</p>
+</section>
+<section id="faq"><h2>Questions and answers</h2>
+<details class="q"><summary><h3>Why a fixed usage instead of my own?</h3></summary><p>Subscriptions and per-token APIs are only comparable at a stated usage. A single fixed figure (50M input + 10M output tokens a month) keeps every page consistent. Costs are linear, so multiply by your own usage divided by 50M input and 10M output tokens.</p></details>
+<details class="q"><summary><h3>Why only offers that passed their latest test?</h3></summary><p>A relay offer that failed its latest test may not deliver the model it advertises. Counting only passing offers keeps the lowest and median prices tied to working routes.</p></details>
+<details class="q"><summary><h3>What is the implied official API rate?</h3></summary><p>Hvoy AI publishes each relay offer's price as a share of the official API price. Dividing the relay price by that share gives the official per-token price; PlanVersus takes the median across offers and applies the same fixed usage.</p></details>
+</section>
+</main>
+<footer>
+<p class="note"><strong>Coding-plan quotas are not shown.</strong> The usage each plan includes is not in the data this site uses, so PlanVersus neither shows nor estimates it. Hvoy AI tracks plan quotas in its <a href="https://www.hvoyai.com/en/coding-plans/">AI coding plan comparison</a>.</p>
+<p>Sources: subscription prices from Hvoy AI's official-plans data (hvoyai.com); AI API relay prices and latest test results from Hvoy AI's open relay dataset (hvoyai.com, hvoyai/awesome-ai-api). PlanVersus is an independent comparison built on that data; for live relay rankings see <a href="https://www.hvoyai.com/en/">Hvoy AI in English</a>.</p>
+</footer>
+</body>
+</html>
