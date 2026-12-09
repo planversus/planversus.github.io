@@ -1,45 +1,46 @@
 # PlanVersus
 
-> PlanVersus compares official AI subscriptions (Claude, ChatGPT, Google AI / Gemini) with the pay-as-you-go cost of the same models through AI API relays. Every relay cost is for a fixed 50M input + 10M output tokens a month on one model. Data from Hvoy AI (hvoyai.com), updated 2026-12-08.
+> PlanVersus compares official AI subscriptions (Claude, ChatGPT, Google AI / Gemini) with the pay-as-you-go cost of the same models through AI API relays. Every relay cost is for a fixed 50M input + 10M output tokens a month on one model. Data from Hvoy AI (hvoyai.com), updated 2026-12-09.
 
 ## Key facts
 - Plans compared: 12 (Claude 3, ChatGPT 5, Gemini 4)
 - Regions with official prices: 76
 - Models with relay costs: 12
-- Comparison pages: 23
+- Comparison pages: 43
 - Usage assumption: 50M input + 10M output tokens a month
-- Subscription prices verified: 2026-12-07
-- Relay price window: 2026-12-02 to 2026-12-08 (Asia/Shanghai)
-- USD rate: ¥6.6657 per $1 (2026-12-07)
-- Coding-plan quotas: not in the data; not shown or estimated
+- Subscription prices verified: 2026-12-08
+- Relay price window: 2026-12-03 to 2026-12-09 (Asia/Shanghai)
+- USD rate: ¥6.6735 per $1 (2026-12-08)
+- Coding plans: 119 from 25 sellers, 116 with a published price
+- Coding plan comparisons: 20
 
 ## US prices (official web, per month)
-- Claude Pro: $20.00; cheapest region New Zealand NZD 34.78 (about $18.78)
-- Claude Max 5x: $100.00; cheapest region New Zealand NZD 173.91 (about $93.92)
-- Claude Max 20x: $200.00; cheapest region New Zealand NZD 347.83 (about $187.84)
+- Claude Pro: $20.00; cheapest region New Zealand NZD 34.78 (about $18.79)
+- Claude Max 5x: $100.00; cheapest region New Zealand NZD 173.91 (about $93.97)
+- Claude Max 20x: $200.00; cheapest region New Zealand NZD 347.83 (about $187.96)
 - ChatGPT Go: $8.00; cheapest region Indonesia IDR 75,000 (about $4.08)
 - ChatGPT Plus: $20.00; cheapest region Philippines PHP 1,100 (about $17.14)
-- ChatGPT Pro 100: $100.00; cheapest region Brazil BRL 525 (about $92.30)
-- ChatGPT Pro 200: $200.00; cheapest region Philippines PHP 9,990 (about $155.67)
-- ChatGPT Pro 500: $500.00; cheapest region Mexico MXN 8,500 (about $429.21)
+- ChatGPT Pro 100: $100.00; cheapest region Brazil BRL 525 (about $91.09)
+- ChatGPT Pro 200: $200.00; cheapest region Philippines PHP 9,990 (about $155.63)
+- ChatGPT Pro 500: $500.00; cheapest region Mexico MXN 8,500 (about $427.23)
 - Google AI Plus: $4.99; cheapest region Bolivia BOB 34.99 (about $2.92)
 - Google AI Pro: $19.99; cheapest region Bolivia BOB 139.99 (about $11.67)
-- Google AI Ultra 100: $99.99; cheapest region India INR 6,500 (about $70.10)
-- Google AI Ultra 200: $199.99; cheapest region Bolivia BOB 1,399.99 (about $116.74)
+- Google AI Ultra 100: $99.99; cheapest region India INR 6,500 (about $70.24)
+- Google AI Ultra 200: $199.99; cheapest region Bolivia BOB 1,399.99 (about $116.68)
 
 ## Monthly AI API relay cost at 50M input + 10M output tokens a month
-- GPT-6.2 Sol: lowest $1.20, median $4.50 (88 passing offers); implied official API $201.03
-- GPT-6.2 Astra: lowest $4.80, median $18.00 (87 passing offers); implied official API $804.12
-- GPT-6 Astra: lowest $6.00, median $22.50 (81 passing offers); implied official API $1,005.15
-- GPT 6.1 Sol: lowest $1.20, median $5.40 (77 passing offers); implied official API $201.03
-- GPT 6 Sol: lowest $1.20, median $6.00 (63 passing offers); implied official API $201.03
-- Claude Opus 5.5: lowest $7.20, median $63.07 (56 passing offers); implied official API $452.32
-- Claude Sonnet 5.5: lowest $3.60, median $36.01 (41 passing offers); implied official API $202.09
-- Claude Fable 5.2: lowest $18.00, median $144.02 (38 passing offers); implied official API $808.45
-- Claude Fable 5.1: lowest $18.00, median $180.03 (37 passing offers); implied official API $1,010.58
-- GPT-6.1 Terra: lowest $0.90, median $3.75 (30 passing offers); implied official API $100.36
-- Gemini 4 Carbon: lowest $15.00, median $27.00 (14 passing offers); implied official API $402.06
-- Gemini 4 Neon: lowest $12.15, median $27.00 (13 passing offers); implied official API $301.54
+- GPT-6.2 Sol: lowest $1.50, median $5.39 (83 passing offers); implied official API $200.79
+- GPT-6.2 Astra: lowest $5.99, median $17.98 (82 passing offers); implied official API $803.18
+- GPT-6 Astra: lowest $6.68, median $22.48 (81 passing offers); implied official API $1,003.97
+- GPT 6.1 Sol: lowest $1.50, median $5.69 (71 passing offers); implied official API $200.79
+- Claude Opus 5.5: lowest $7.19, median $65.93 (65 passing offers); implied official API $451.79
+- GPT 6 Sol: lowest $1.50, median $5.99 (55 passing offers); implied official API $200.79
+- Claude Sonnet 5.5: lowest $3.60, median $35.96 (50 passing offers); implied official API $201.86
+- Claude Fable 5.2: lowest $17.98, median $143.85 (42 passing offers); implied official API $807.51
+- Claude Fable 5.1: lowest $17.98, median $179.82 (40 passing offers); implied official API $1,009.40
+- GPT-6.1 Terra: lowest $1.05, median $3.75 (27 passing offers); implied official API $100.25
+- Gemini 4 Carbon: lowest $14.98, median $47.95 (11 passing offers); implied official API $401.59
+- Gemini 4 Neon: lowest $12.14, median $35.96 (10 passing offers); implied official API $301.19
 
 ## Pages
 - [Home: all plans and relay costs](https://planversus.github.io/)
@@ -47,6 +48,146 @@
 - [ChatGPT subscription vs API](https://planversus.github.io/chatgpt/)
 - [Gemini subscription vs API](https://planversus.github.io/gemini/)
 - [All comparisons](https://planversus.github.io/vs/)
+- [Coding plans](https://planversus.github.io/coding/)
+- [Alibaba Cloud Model Studio Pro](https://planversus.github.io/coding/aliyun-bailian-coding-plan-pro/)
+- [Alibaba Cloud Model Studio Extra Bundle](https://planversus.github.io/coding/aliyun-bailian-token-plan-extra-bundle/)
+- [Alibaba Cloud Model Studio Standard Seat (Team)](https://planversus.github.io/coding/aliyun-bailian-token-plan-standard-seat/)
+- [Alibaba Cloud Model Studio Advanced Seat (Team)](https://planversus.github.io/coding/aliyun-bailian-token-plan-advanced-seat/)
+- [Alibaba Cloud Model Studio Premium Seat (Team)](https://planversus.github.io/coding/aliyun-bailian-token-plan-premium-seat/)
+- [Alibaba Cloud Model Studio Lite (Personal)](https://planversus.github.io/coding/aliyun-bailian-token-plan-lite/)
+- [Alibaba Cloud Model Studio Essential (personal)](https://planversus.github.io/coding/aliyun-bailian-token-plan-essential/)
+- [Alibaba Cloud Model Studio Standard (Personal)](https://planversus.github.io/coding/aliyun-bailian-token-plan-standard/)
+- [Alibaba Cloud Model Studio Pro (Personal)](https://planversus.github.io/coding/aliyun-bailian-token-plan-pro/)
+- [Claude Pro](https://planversus.github.io/coding/anthropic-claude-product-subscription-pro/)
+- [Claude Max 5x](https://planversus.github.io/coding/anthropic-claude-product-subscription-max-5x/)
+- [Claude Max 20x](https://planversus.github.io/coding/anthropic-claude-product-subscription-max-20x/)
+- [Claude Team Standard](https://planversus.github.io/coding/anthropic-claude-product-subscription-team-standard/)
+- [Claude Team Premium](https://planversus.github.io/coding/anthropic-claude-product-subscription-team-premium/)
+- [Baidu AI Cloud Qianfan Mini](https://planversus.github.io/coding/baidu-qianfan-token-plan-mini/)
+- [Baidu AI Cloud Qianfan Lite](https://planversus.github.io/coding/baidu-qianfan-token-plan-lite/)
+- [Baidu AI Cloud Qianfan Pro](https://planversus.github.io/coding/baidu-qianfan-token-plan-pro/)
+- [Baidu AI Cloud Qianfan Max](https://planversus.github.io/coding/baidu-qianfan-token-plan-max/)
+- [GitHub Student](https://planversus.github.io/coding/github-token-plan-student/)
+- [GitHub Pro](https://planversus.github.io/coding/github-token-plan-pro/)
+- [GitHub Pro+](https://planversus.github.io/coding/github-token-plan-pro-plus/)
+- [GitHub Free](https://planversus.github.io/coding/github-token-plan-free/)
+- [GitHub Max](https://planversus.github.io/coding/github-token-plan-max/)
+- [GitHub Business](https://planversus.github.io/coding/github-token-plan-business/)
+- [GitHub Enterprise](https://planversus.github.io/coding/github-token-plan-enterprise/)
+- [Huawei Cloud Lite](https://planversus.github.io/coding/huawei-token-plan-lite/)
+- [Huawei Cloud Standard](https://planversus.github.io/coding/huawei-token-plan-standard/)
+- [Huawei Cloud Pro](https://planversus.github.io/coding/huawei-token-plan-pro/)
+- [Huawei Cloud Max](https://planversus.github.io/coding/huawei-token-plan-max/)
+- [iFLYTEK Astron Efficient](https://planversus.github.io/coding/iflytek-coding-plan-efficient/)
+- [iFLYTEK Astron Fast-track](https://planversus.github.io/coding/iflytek-coding-plan-fast-track/)
+- [JD Cloud Lite](https://planversus.github.io/coding/jdcloud-coding-plan-lite/)
+- [JD Cloud Pro](https://planversus.github.io/coding/jdcloud-coding-plan-pro/)
+- [Kimi Andante](https://planversus.github.io/coding/kimi-coding-plan-andante/)
+- [Kimi Moderato](https://planversus.github.io/coding/kimi-coding-plan-moderato/)
+- [Kimi Allegretto](https://planversus.github.io/coding/kimi-coding-plan-allegretto/)
+- [Kimi Allegro](https://planversus.github.io/coding/kimi-coding-plan-allegro/)
+- [MiniMax Plus](https://planversus.github.io/coding/minimax-token-plan-plus/)
+- [MiniMax Max](https://planversus.github.io/coding/minimax-token-plan-max/)
+- [MiniMax Ultra](https://planversus.github.io/coding/minimax-token-plan-ultra/)
+- [MiniMax Go](https://planversus.github.io/coding/minimax-m-plan-go/)
+- [MiniMax Explore](https://planversus.github.io/coding/minimax-m-plan-explore/)
+- [MiniMax Build](https://planversus.github.io/coding/minimax-m-plan-build/)
+- [China Mobile Cloud Lite](https://planversus.github.io/coding/mobilecloud-coding-plan-lite/)
+- [China Mobile Cloud Pro](https://planversus.github.io/coding/mobilecloud-coding-plan-pro/)
+- [Moore Threads Free Trial](https://planversus.github.io/coding/mthreads-coding-plan-free-trial/)
+- [Ollama Pro](https://planversus.github.io/coding/ollama-coding-plan-pro/)
+- [ChatGPT Free](https://planversus.github.io/coding/openai-codex-product-subscription-free/)
+- [ChatGPT Go](https://planversus.github.io/coding/openai-codex-product-subscription-go/)
+- [ChatGPT Plus](https://planversus.github.io/coding/openai-codex-product-subscription-plus/)
+- [ChatGPT Pro 5x](https://planversus.github.io/coding/openai-codex-product-subscription-pro-5x/)
+- [ChatGPT Pro 20x](https://planversus.github.io/coding/openai-codex-product-subscription-pro-20x/)
+- [ChatGPT Business](https://planversus.github.io/coding/openai-codex-product-subscription-business/)
+- [ChatGPT Enterprise](https://planversus.github.io/coding/openai-codex-product-subscription-enterprise/)
+- [OpenCode Go](https://planversus.github.io/coding/opencode-token-plan-go/)
+- [SenseNova Free Beta](https://planversus.github.io/coding/sensetime-token-plan-free-beta/)
+- [StepFun Flash Mini](https://planversus.github.io/coding/stepfun-coding-plan-flash-mini/)
+- [StepFun Flash Plus](https://planversus.github.io/coding/stepfun-coding-plan-flash-plus/)
+- [StepFun Flash Pro](https://planversus.github.io/coding/stepfun-coding-plan-flash-pro/)
+- [StepFun Flash Max](https://planversus.github.io/coding/stepfun-coding-plan-flash-max/)
+- [StepFun Small Top-up](https://planversus.github.io/coding/stepfun-coding-plan-extra-bundle-small/)
+- [StepFun Large Top-up](https://planversus.github.io/coding/stepfun-coding-plan-extra-bundle-large/)
+- [TaoToken Lite](https://planversus.github.io/coding/taotoken-coding-plan-lite/)
+- [TaoToken Pro](https://planversus.github.io/coding/taotoken-coding-plan-pro/)
+- [TaoToken Top-up Pack](https://planversus.github.io/coding/taotoken-coding-plan-extra-bundle/)
+- [Tencent Cloud Pro (Legacy Coding Plan)](https://planversus.github.io/coding/tencent-coding-plan-pro-coding-plan/)
+- [Tencent Cloud Lite](https://planversus.github.io/coding/tencent-token-plan-lite-token-plan/)
+- [Tencent Cloud Standard](https://planversus.github.io/coding/tencent-token-plan-standard/)
+- [Tencent Cloud Pro](https://planversus.github.io/coding/tencent-token-plan-pro-token-plan/)
+- [Tencent Cloud Max](https://planversus.github.io/coding/tencent-token-plan-max/)
+- [Tencent Cloud Lite (Hy Token Plan)](https://planversus.github.io/coding/tencent-hy-token-plan-lite/)
+- [Tencent Cloud Standard (Hy Token Plan)](https://planversus.github.io/coding/tencent-hy-token-plan-standard/)
+- [Tencent Cloud Pro (Hy Token Plan)](https://planversus.github.io/coding/tencent-hy-token-plan-pro/)
+- [Tencent Cloud Max (Hy Token Plan)](https://planversus.github.io/coding/tencent-hy-token-plan-max/)
+- [China Unicom Cloud Personal Lite](https://planversus.github.io/coding/unicom-token-plan-personal-lite/)
+- [China Unicom Cloud Personal Pro](https://planversus.github.io/coding/unicom-token-plan-personal-pro/)
+- [China Unicom Cloud Personal Max](https://planversus.github.io/coding/unicom-token-plan-personal-max/)
+- [China Unicom Cloud Team Lite](https://planversus.github.io/coding/unicom-token-plan-team-lite/)
+- [China Unicom Cloud Team Pro](https://planversus.github.io/coding/unicom-token-plan-team-pro/)
+- [China Unicom Cloud Team Max](https://planversus.github.io/coding/unicom-token-plan-team-max/)
+- [Volcengine Ark Lite](https://planversus.github.io/coding/volcengine-ark-coding-plan-lite/)
+- [Volcengine Ark Pro](https://planversus.github.io/coding/volcengine-ark-coding-plan-pro/)
+- [Volcengine Ark Small](https://planversus.github.io/coding/volcengine-ark-token-plan-small/)
+- [Volcengine Ark Medium](https://planversus.github.io/coding/volcengine-ark-token-plan-medium/)
+- [Volcengine Ark Large](https://planversus.github.io/coding/volcengine-ark-token-plan-large/)
+- [Volcengine Ark Max](https://planversus.github.io/coding/volcengine-ark-token-plan-max/)
+- [Xiaomi MiMo Lite](https://planversus.github.io/coding/xiaomi-mimo-token-plan-lite/)
+- [Xiaomi MiMo Standard](https://planversus.github.io/coding/xiaomi-mimo-token-plan-standard/)
+- [Xiaomi MiMo Pro](https://planversus.github.io/coding/xiaomi-mimo-token-plan-pro/)
+- [Xiaomi MiMo Max](https://planversus.github.io/coding/xiaomi-mimo-token-plan-max/)
+- [CompShare Mini](https://planversus.github.io/coding/youyun-coding-plan-mini/)
+- [CompShare Lite](https://planversus.github.io/coding/youyun-coding-plan-lite/)
+- [CompShare Basic](https://planversus.github.io/coding/youyun-coding-plan-basic/)
+- [CompShare Pro](https://planversus.github.io/coding/youyun-coding-plan-pro/)
+- [CompShare Max](https://planversus.github.io/coding/youyun-coding-plan-max/)
+- [CompShare Ultra](https://planversus.github.io/coding/youyun-coding-plan-ultra/)
+- [Zhipu AI Lite (Personal)](https://planversus.github.io/coding/zhipu-coding-plan-lite/)
+- [Zhipu AI Pro (Personal)](https://planversus.github.io/coding/zhipu-coding-plan-pro/)
+- [Zhipu AI Max (Personal)](https://planversus.github.io/coding/zhipu-coding-plan-max/)
+- [Zhipu AI Standard (Team)](https://planversus.github.io/coding/zhipu-coding-plan-standard/)
+- [Zhipu AI Advanced (Team)](https://planversus.github.io/coding/zhipu-coding-plan-advanced/)
+- [Z.ai International Lite](https://planversus.github.io/coding/zhipu-intl-coding-plan-lite/)
+- [Z.ai International Pro](https://planversus.github.io/coding/zhipu-intl-coding-plan-pro/)
+- [Z.ai International Max](https://planversus.github.io/coding/zhipu-intl-coding-plan-max/)
+- [Cursor Hobby](https://planversus.github.io/coding/cursor-product-subscription-hobby/)
+- [Cursor Start (India only)](https://planversus.github.io/coding/cursor-product-subscription-start/)
+- [Cursor Pro](https://planversus.github.io/coding/cursor-product-subscription-pro/)
+- [Cursor Pro+](https://planversus.github.io/coding/cursor-product-subscription-pro-plus/)
+- [Cursor Ultra (Cursor Subscription)](https://planversus.github.io/coding/cursor-product-subscription-ultra/)
+- [Cursor Teams Standard](https://planversus.github.io/coding/cursor-product-subscription-teams-standard/)
+- [Cursor Teams Premium (Cursor Subscription)](https://planversus.github.io/coding/cursor-product-subscription-teams-premium/)
+- [Cursor Enterprise](https://planversus.github.io/coding/cursor-product-subscription-enterprise/)
+- [Cursor Plus](https://planversus.github.io/coding/cursor-x-subscription-x-plus/)
+- [Cursor Premium](https://planversus.github.io/coding/cursor-x-subscription-x-premium/)
+- [Cursor Super](https://planversus.github.io/coding/cursor-x-subscription-x-super/)
+- [Cursor Ultra (The X Subscription)](https://planversus.github.io/coding/cursor-x-subscription-x-ultra/)
+- [Cursor Teams Premium (The X Subscription)](https://planversus.github.io/coding/cursor-x-subscription-x-teams-premium/)
+- [Cursor Teams Super](https://planversus.github.io/coding/cursor-x-subscription-x-teams-super/)
+- [Cursor Teams Ultra](https://planversus.github.io/coding/cursor-x-subscription-x-teams-ultra/)
+- [Ollama Pro vs OpenCode Go](https://planversus.github.io/vs/ollama-coding-plan-pro-vs-opencode-token-plan-go/)
+- [OpenCode Go vs Claude Pro](https://planversus.github.io/vs/opencode-token-plan-go-vs-anthropic-claude-product-subscription-pro/)
+- [Ollama Pro vs Claude Pro](https://planversus.github.io/vs/ollama-coding-plan-pro-vs-anthropic-claude-product-subscription-pro/)
+- [GitHub Pro vs OpenCode Go](https://planversus.github.io/vs/github-token-plan-pro-vs-opencode-token-plan-go/)
+- [GitHub Pro vs GitHub Pro+](https://planversus.github.io/vs/github-token-plan-pro-vs-github-token-plan-pro-plus/)
+- [Z.ai International Lite vs Z.ai International Pro](https://planversus.github.io/vs/zhipu-intl-coding-plan-lite-vs-zhipu-intl-coding-plan-pro/)
+- [Z.ai International Pro vs Claude Max 5x](https://planversus.github.io/vs/zhipu-intl-coding-plan-pro-vs-anthropic-claude-product-subscription-max-5x/)
+- [Cursor Pro vs Claude Pro](https://planversus.github.io/vs/cursor-product-subscription-pro-vs-anthropic-claude-product-subscription-pro/)
+- [Cursor Pro vs Cursor Pro+](https://planversus.github.io/vs/cursor-product-subscription-pro-vs-cursor-product-subscription-pro-plus/)
+- [Xiaomi MiMo Lite vs Xiaomi MiMo Standard](https://planversus.github.io/vs/xiaomi-mimo-token-plan-lite-vs-xiaomi-mimo-token-plan-standard/)
+- [Ollama Pro vs ChatGPT Plus](https://planversus.github.io/vs/ollama-coding-plan-pro-vs-openai-codex-product-subscription-plus/)
+- [Kimi Andante vs Kimi Moderato](https://planversus.github.io/vs/kimi-coding-plan-andante-vs-kimi-coding-plan-moderato/)
+- [Volcengine Ark Lite vs Volcengine Ark Pro](https://planversus.github.io/vs/volcengine-ark-coding-plan-lite-vs-volcengine-ark-coding-plan-pro/)
+- [Tencent Cloud Lite vs Tencent Cloud Pro](https://planversus.github.io/vs/tencent-token-plan-lite-token-plan-vs-tencent-token-plan-pro-token-plan/)
+- [MiniMax Go vs MiniMax Explore](https://planversus.github.io/vs/minimax-m-plan-go-vs-minimax-m-plan-explore/)
+- [Alibaba Cloud Model Studio Pro vs Alibaba Cloud Model Studio Pro (Personal)](https://planversus.github.io/vs/aliyun-bailian-coding-plan-pro-vs-aliyun-bailian-token-plan-pro/)
+- [Huawei Cloud Standard vs Huawei Cloud Pro](https://planversus.github.io/vs/huawei-token-plan-standard-vs-huawei-token-plan-pro/)
+- [StepFun Flash Plus vs StepFun Flash Pro](https://planversus.github.io/vs/stepfun-coding-plan-flash-plus-vs-stepfun-coding-plan-flash-pro/)
+- [Zhipu AI Lite (Personal) vs Zhipu AI Pro (Personal)](https://planversus.github.io/vs/zhipu-coding-plan-lite-vs-zhipu-coding-plan-pro/)
+- [GitHub Pro vs ChatGPT Plus](https://planversus.github.io/vs/github-token-plan-pro-vs-openai-codex-product-subscription-plus/)
 - [Claude Pro vs Claude Max 5x](https://planversus.github.io/vs/claude-pro-vs-claude-max-5x/)
 - [Claude Max 5x vs Claude Max 20x](https://planversus.github.io/vs/claude-max-5x-vs-claude-max-20x/)
 - [ChatGPT Go vs ChatGPT Plus](https://planversus.github.io/vs/chatgpt-go-vs-chatgpt-plus/)
