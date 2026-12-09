@@ -9,6 +9,11 @@
  * time and writes them atomically into reference/. The generator reads only
  * these snapshots; pages never fetch data at runtime. No hvoyai HTML page is
  * fetched.
+ *
+ * coding-plans.json (added 2026-12-09, ADDENDUM-V2) is the structured coding-plan
+ * feed: seller, plan, published price, quota and models covered. The check below
+ * only guards the shape; scripts/coding-plans.mjs re-validates every field the
+ * site renders and throws on anything it cannot show honestly.
  */
 
 import fs from 'node:fs';
@@ -77,6 +82,31 @@ const SOURCES = [
     },
   },
   ...['chatgpt', 'claude', 'gemini'].map((p) => ({ file: `official-plans-${p}.json`, url: PLANS + p, check: checkPlans(p) })),
+  {
+    file: 'coding-plans.json',
+    url: RAW + 'coding-plans.json',
+    check: (j) => {
+      if (j.schemaVersion !== 1 || j.enabled !== true) throw new Error(`schemaVersion ${j.schemaVersion} / enabled ${j.enabled}`);
+      if (!j.generatedAt) throw new Error('generatedAt missing');
+      if (!Array.isArray(j.plans) || j.plans.length < 50) throw new Error('plans missing');
+      const sellers = new Set();
+      for (const p of j.plans) {
+        if (!/^[a-z0-9_]+\/[a-z0-9_]+\/[a-z0-9_]+$/.test(p.ref ?? '')) throw new Error(`bad ref ${p.ref}`);
+        if (!p.provider || !p.planName) throw new Error(`${p.ref}: provider/planName missing`);
+        if (!['month', 'multiple', null].includes(p.billingUnit)) throw new Error(`${p.ref}: billingUnit ${p.billingUnit}`);
+        if (p.monthlyPriceUSD != null && !(Number.isFinite(p.monthlyPriceUSD) && p.monthlyPriceUSD >= 0)) throw new Error(`${p.ref}: monthlyPriceUSD ${p.monthlyPriceUSD}`);
+        if (!Array.isArray(p.includedQuota) || !Array.isArray(p.prices) || !Array.isArray(p.modelsCovered)) throw new Error(`${p.ref}: quota/prices/models missing`);
+        for (const q of p.includedQuota) {
+          if (!['rolling_5h', 'week', 'month'].includes(q.window) || !['request', 'token', 'credit'].includes(q.unit)) throw new Error(`${p.ref}: quota ${q.window}/${q.unit}`);
+          if (!['exact', 'range', 'unlimited'].includes(q.kind) || !['official', 'derived'].includes(q.origin) || typeof q.estimated !== 'boolean') throw new Error(`${p.ref}: quota kind/origin`);
+        }
+        if (!/^https:\/\/www\.hvoyai\.com\/en\/coding-plans\/[a-z0-9_]+\/[a-z0-9_]+\/$/.test(p.url ?? '')) throw new Error(`${p.ref}: url ${p.url}`);
+        if (!p.lastVerifiedAt) throw new Error(`${p.ref}: lastVerifiedAt missing`);
+        sellers.add(p.sellerKey);
+      }
+      return `${j.plans.length} plans, ${sellers.size} sellers, generatedAt ${j.generatedAt}`;
+    },
+  },
 ];
 
 fs.mkdirSync(DIR, { recursive: true });

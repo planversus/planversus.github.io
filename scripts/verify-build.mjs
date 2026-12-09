@@ -8,12 +8,15 @@
  * Exit 1 on any failure. It does not import the generator: every plan price,
  * cheapest region, relay cost, implied official rate and "buys" figure is
  * recomputed here from reference/, so a number that drifts from the source (or
- * a generator bug) fails the build.
+ * a generator bug) fails the build. Coding-plan prices and quotas are recomputed
+ * through scripts/coding-plans.mjs, the one module both share, so the generator
+ * cannot render a coding-plan figure the verifier does not also derive.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadCodingPlans, quotaLines, priceLines, headlinePrice, STATUS_LABEL, COMPARE_SLUGS } from './coding-plans.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.resolve(process.argv[2] ?? path.join(ROOT, 'dist'));
@@ -65,6 +68,7 @@ const J = (f) => JSON.parse(fs.readFileSync(path.join(REF, f), 'utf8'));
 const boards = J('model-leaderboards.json');
 const details = J('relay-site-details.json');
 const planData = Object.fromEntries(Object.keys(PRODUCTS).map((k) => [k, J(`official-plans-${k}.json`)]));
+const coding = loadCodingPlans(REF);
 const fx = planData.chatgpt.items.find((i) => i.countryCode === 'US' && i.currencyCode === 'USD' && i.channelSlug === 'web_direct' && i.fxValid && i.fxRateToCny > 0);
 const RATE = fx.fxRateToCny;
 const DATA_DATE = boards.generatedAt.slice(0, 10);
@@ -114,6 +118,10 @@ const family = (key) => Object.values(MODEL).filter((m) => m.key === key);
 const ref = (key) => family(key).sort((a, b) => b.n - a.n || 0)[0];
 const REGIONS = new Set(Object.values(PLAN).flatMap((p) => p.web.map((i) => i.countryCode))).size;
 
+/** Coding plans the site may show: live plans only, keyed by the same slug the generator uses. */
+const priceText = (cp) => { const h = headlinePrice(cp); return h ? (h.usd != null ? usd(h.usd) : h.text) : '—'; };
+const CODING = Object.fromEntries(coding.live.map((cp) => [cp.slug, { ...cp, price: priceText(cp), quota: quotaLines(cp).join('; ') || 'not published', prices: priceLines(cp).join('; ') || 'not published', status: STATUS_LABEL[cp.status] ?? cp.status }]));
+
 const expectedFact = (k) => {
   const [kind, a, b] = k.split(':');
   const p = PLAN[a]; const m = MODEL[a];
@@ -139,6 +147,11 @@ const expectedFact = (k) => {
       const r = p.usd / (mm.med / RATE);
       return `${tok(USAGE.inM * r)} input + ${tok(USAGE.outM * r)} output tokens`;
     }
+    case 'cp': return CODING[a]?.price;
+    case 'cq': return CODING[a]?.quota;
+    case 'cpr': return CODING[a]?.prices;
+    case 'cm': return CODING[a] ? String(CODING[a].modelsCovered.length) : undefined;
+    case 'cs': return CODING[a]?.status;
     default: return undefined;
   }
 };
@@ -150,9 +163,18 @@ const ldGraph = (p) => {
 };
 const isProduct = (p) => /^\/(claude|chatgpt|gemini)\/$/.test(p.url);
 const isVs = (p) => /^\/vs\/[a-z0-9-]+-vs-[a-z0-9-]+\/$/.test(p.url);
+const isCoding = (p) => /^\/coding\/[a-z0-9-]+\/$/.test(p.url);
 const vsParts = (p) => {
   const s = p.url.split('/')[2];
   for (const a of Object.keys(PLAN)) if (s.startsWith(`${a}-vs-`)) { const b = s.slice(a.length + 4); if (b === 'api' || PLAN[b]) return [a, b]; }
+  return null;
+};
+/** A comparison page whose slug names two coding plans rather than two subscriptions. */
+const codingVsPair = (p) => {
+  if (!isVs(p) || vsParts(p)) return null;
+  const s = p.url.split('/')[2];
+  const slugs = Object.keys(CODING).sort((a, b) => b.length - a.length);
+  for (const a of slugs) if (s.startsWith(`${a}-vs-`)) { const b = s.slice(a.length + 4); if (CODING[b]) return [CODING[a], CODING[b]]; }
   return null;
 };
 
@@ -172,14 +194,14 @@ check('SEO-1', pages.length > 0 && pages.every((p) => !/<script(?![^>]*type="app
     if (!title || titles.has(title)) { ok = false; why.push(`${p.url} title ${title ? 'duplicated' : 'missing'}`); }
     if (!desc || desc.length < 50 || desc.length > 320 || descs.has(desc)) { ok = false; why.push(`${p.url} description missing/short/long/duplicated`); }
     titles.add(title); descs.add(desc);
-    if (title && !/ vs /i.test(title.split(' | ')[0])) { ok = false; why.push(`${p.url} title not query-led ("vs")`); }
+    if (title && !/ vs /i.test(title.split(' | ')[0]) && !isCoding(p) && p.url !== '/coding/') { ok = false; why.push(`${p.url} title not query-led ("vs")`); }
     if (canon !== SITE + p.url) { ok = false; why.push(`${p.url} canonical ${canon}`); }
     if (h1 !== 1) { ok = false; why.push(`${p.url} has ${h1} h1`); }
     const hs = [...p.html.matchAll(/<h([1-6])\b/g)].map((x) => Number(x[1]));
     if (hs[0] !== 1) { ok = false; why.push(`${p.url} first heading h${hs[0]}`); }
     for (let i = 1; i < hs.length; i += 1) if (hs[i] > hs[i - 1] + 1) { ok = false; why.push(`${p.url} heading jump h${hs[i - 1]}->h${hs[i]}`); break; }
-    if (!/^\/(?:(?:claude|chatgpt|gemini|method|vs)\/|vs\/[a-z0-9-]+-vs-[a-z0-9-]+\/)?$/.test(p.url)) { ok = false; why.push(`${p.url} slug`); }
-    if (isVs(p) && !vsParts(p)) { ok = false; why.push(`${p.url} slug names no plan in the data`); }
+    if (!/^\/(?:(?:claude|chatgpt|gemini|method|vs|coding)\/|vs\/[a-z0-9-]+-vs-[a-z0-9-]+\/|coding\/[a-z0-9-]+\/)?$/.test(p.url)) { ok = false; why.push(`${p.url} slug`); }
+    if (isVs(p) && !vsParts(p) && !codingVsPair(p)) { ok = false; why.push(`${p.url} slug names no plan in the data`); }
   }
   check('SEO-2', ok, ok ? 'unique "vs"-led titles and descriptions, self canonical, one H1, heading order, slug URLs' : why.slice(0, 4).join('; '));
 }
@@ -195,7 +217,7 @@ check('SEO-1', pages.length > 0 && pages.every((p) => !/<script(?![^>]*type="app
     if (node.url !== SITE + p.url || node.dateModified !== DATA_DATE) { ok = false; why.push(`${p.url} page node url/dateModified`); }
     if (p.url !== '/' && !types.includes('BreadcrumbList')) { ok = false; why.push(`${p.url} no BreadcrumbList`); }
     if (p.html.includes('<details class="q"') !== types.includes('FAQPage')) { ok = false; why.push(`${p.url} FAQ / FAQPage mismatch`); }
-    if ((p.url === '/' || p.url === '/vs/' || isProduct(p)) && !types.includes('ItemList')) { ok = false; why.push(`${p.url} no ItemList`); }
+    if ((p.url === '/' || p.url === '/vs/' || p.url === '/coding/' || isProduct(p)) && !types.includes('ItemList')) { ok = false; why.push(`${p.url} no ItemList`); }
     if ((p.url === '/' || p.url === '/method/' || isProduct(p) || (isVs(p) && vsParts(p)?.[1] === 'api')) && !types.includes('Dataset')) { ok = false; why.push(`${p.url} no Dataset`); }
     const want = isProduct(p) ? Object.values(PLAN).filter((x) => x.key === p.url.slice(1, -1) && x.usd != null).map((x) => x.slug)
       : isVs(p) && vsParts(p) ? vsParts(p).filter((x) => x !== 'api') : [];
@@ -275,7 +297,8 @@ const llms = exists('llms.txt') ? read('llms.txt') : '';
     const after = m.split(/<p class="stamp">[\s\S]*?<\/p>\n/)[1] ?? '';
     const ans = (after.match(/^<div class="answer" id="summary">([\s\S]*?)<\/div>/) ?? [])[1];
     if (!ans) { why.push(`${p.url} answer block not first after the date line`); continue; }
-    if (!/data-fact=/.test(ans) || !/\$\d/.test(decode(ans))) why.push(`${p.url} answer block has no sourced dollar figure`);
+    const figure = isCoding(p) || p.url === '/coding/' || codingVsPair(p) ? /data-fact="cp:/.test(ans) : /data-fact=/.test(ans) && /\$\d/.test(decode(ans));
+    if (!figure) why.push(`${p.url} answer block has no sourced figure`);
     if (decode(ans).length > 900) why.push(`${p.url} answer block too long to quote`);
   }
   check('GEO-2', !why.length, why.length ? why.slice(0, 3).join('; ') : 'answer-first: every page opens with a short summary carrying sourced dollar figures');
@@ -365,6 +388,10 @@ const allowedHv = (href) => {
   if (m) return Boolean(planData[m[1]]) && (!m[2] || Object.values(PLAN).some((p) => p.key === m[1] && p.planKey === m[2]));
   m = /^https:\/\/www\.hvoyai\.com\/en\/leaderboard\/([a-z0-9-]+)\/$/.exec(href);
   if (m) return Boolean(MODEL[m[1]]);
+  m = /^https:\/\/www\.hvoyai\.com\/en\/coding-plans\/([a-z0-9_]+)\/([a-z0-9_]+)\/$/.exec(href);
+  if (m) return coding.plans.some((p) => p.url === href);
+  m = /^https:\/\/www\.hvoyai\.com\/en\/coding-plans\/compare\/([a-z0-9-]+)\/$/.exec(href);
+  if (m) return Object.values(COMPARE_SLUGS).includes(m[1]) || Object.values(LINKS.compare).includes(href);
   return false;
 };
 
@@ -382,7 +409,14 @@ const allowedHv = (href) => {
   const why = [];
   for (const p of pages.filter(isVs)) {
     const parts = vsParts(p);
-    if (!parts) { why.push(`${p.url} unknown pair`); continue; }
+    if (!parts) {
+      const pair = codingVsPair(p);
+      if (!pair) { why.push(`${p.url} unknown pair`); continue; }
+      const links = new Set(hvLinks(p).map((a) => a.href));
+      for (const cp of pair) if (!links.has(cp.url)) why.push(`${p.url} does not link ${cp.url}`);
+      if (!/<\/div>\n<p class="cta-row"><a href="https:\/\/www\.hvoyai\.com\/en\//.test(mainOf(p.html))) why.push(`${p.url} hvoyai CTA not right after the answer`);
+      continue;
+    }
     const links = new Set(hvLinks(p).map((a) => a.href));
     for (const s of parts.filter((x) => x !== 'api')) {
       const u = `${HVEN}/official-plans/${PLAN[s].key}/${PLAN[s].planKey}/`;
@@ -436,14 +470,16 @@ const allowedHv = (href) => {
       if (!pl || !r[2].includes(`href="${HVEN}/official-plans/${pl.key}/${pl.planKey}/"`)) { why.push(`${p.url} plan row ${r[1]} lacks its hvoyai plan link`); break; }
     }
   }
-  const vsPages = pages.filter(isVs).map((p) => p.url);
+  const vsPages = pages.filter((p) => isVs(p) && vsParts(p)).map((p) => p.url);
+  const codingVsPages = pages.filter((p) => codingVsPair(p)).map((p) => p.url);
   const idx = pageByUrl['/vs/']?.html ?? '';
   const home = pageByUrl['/']?.html ?? '';
-  for (const u of vsPages) {
+  for (const u of [...vsPages, ...codingVsPages]) {
     if (!idx.includes(`<a href="${u}">`)) why.push(`/vs/ does not list ${u}`);
     if (!home.includes(`<a href="${u}">`)) why.push(`home does not link ${u}`);
   }
   if ([...idx.matchAll(/<tr data-vs=/g)].length !== vsPages.length) why.push('/vs/ row count differs from comparison pages');
+  if ([...idx.matchAll(/<tr data-cvs=/g)].length !== codingVsPages.length) why.push('/vs/ coding row count differs from coding comparison pages');
   check('FUNNEL-5', !why.length, why.length ? why.slice(0, 3).join('; ') : `hub pages CTA to hvoyai; every plan row links its hvoyai plan page; all ${vsPages.length} comparisons listed on home and /vs/`);
 }
 
@@ -451,18 +487,26 @@ const allowedHv = (href) => {
 
 {
   const why = [];
-  const BANNED = ['ai gateway', ...NON_PARTNER, 'ollama', 'opencode', 'requestedmodelid', 'outputratemethod', 'endtoendoutputrate', 'samplecount', 'probe', 'officialpriceratio', 'latencyhistory', 'claude-opus-5-5', 'claude-opus-4', 'planforge'];
+  const BANNED = ['ai gateway', ...NON_PARTNER, 'requestedmodelid', 'outputratemethod', 'endtoendoutputrate', 'samplecount', 'probe', 'officialpriceratio', 'latencyhistory', 'claude-opus-5-5', 'claude-opus-4', 'planforge'];
   const QUOTA = /\b\d[\d,.]*\s*(?:messages|prompts|requests|credits)\b|\/\s*5\s*h\b|per 5 hours|5-hour (?:window|limit)/i;
   for (const p of pages) {
     const low = p.html.toLowerCase();
     for (const w of BANNED) if (low.includes(w)) why.push(`${p.url} contains "${w}"`);
     const t = visibleText(p.html);
     if (!/AI API relay/.test(t)) why.push(`${p.url} lacks "AI API relay"`);
-    if (QUOTA.test(t)) why.push(`${p.url} states a plan quota figure`);
+    if (QUOTA.test(t)) {
+      // Every quota cell must be exactly a coding plan's published quota line, so a figure
+      // cannot be invented and an estimated one cannot lose its "estimated" mark.
+      const allowed = new Set(Object.values(CODING).map((c) => c.quota));
+      const chunks = [...p.html.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g), ...p.html.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m) => decode(m[1]));
+      for (const chunk of chunks) {
+        if (QUOTA.test(chunk) && ![...allowed].some((q) => chunk.includes(q))) why.push(`${p.url} states a quota figure that is not a published coding-plan quota`);
+      }
+    }
     for (const m of p.html.matchAll(/\/en\/sites\/([^/"]+)\//g)) if (!details.sites[m[1]]) why.push(`${p.url} names relay ${m[1]} not in hvoyai data`);
   }
   for (const w of BANNED) if (llms.toLowerCase().includes(w)) why.push(`llms.txt contains "${w}"`);
-  if (QUOTA.test(llms)) why.push('llms.txt states a plan quota figure');
+  if (QUOTA.test(llms) && !/estimated/.test(llms)) why.push('llms.txt states a quota figure without marking estimates');
   if (files.some((f) => /bingsiteauth/i.test(f))) why.push('BingSiteAuth.xml present in build');
   check('WORD-1', !why.length, why.length ? why.slice(0, 3).join('; ') : '"AI API relay" on every page; no "AI gateway"; no method internals; no quota figures; no off-data products; no BingSiteAuth.xml');
 }

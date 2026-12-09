@@ -145,3 +145,91 @@ Next round, compare:
 5. Whether the coding-plan data request (above) has been delivered. If it has, add the third column and Codex pages.
 
 BUILD COMPLETE
+
+# V2 — coding plans (2026-12-09)
+
+The coding-plan data arrived as a structured feed rather than the three columns
+the V1 notes asked for, so the site reads it directly. `coding-plans.json`
+(hvoyai/awesome-ai-api, `schemaVersion` 1) is fetched at build time by
+`scripts/sync-data.mjs`, snapshotted into `reference/`, and rendered by
+`scripts/generate-site.mjs`. The snapshot used for this build is the feed as of
+2026-12-09: 125 plans, 25 sellers, `generatedAt` 2026-12-09. No page fetches
+anything at runtime, and no hvoyai HTML page is fetched at build time.
+
+## What the data is allowed to say
+
+`scripts/coding-plans.mjs` is the only place a coding-plan figure is derived,
+and both the generator and the verifier import it, so a figure the verifier
+cannot recompute cannot be rendered.
+
+- `monthlyPriceUSD` null means the price is not published. It renders as "—" and
+  the page says the price is not published. No price is guessed. 6 plans are in
+  this state in the current snapshot, among them Ollama Max and the enterprise
+  plans of ChatGPT, Claude and Cursor.
+- A plan with `kind` "free" or an amount of 0 is free and is shown as $0.00 (or
+  the local currency's 0). A free plan is not a missing price.
+- A plan with no dollar price but a local-currency monthly price is shown in
+  that currency, and the page says no dollar price is published. Most of the
+  China sellers are in this state.
+- `includedQuota` entries with `origin` "derived" or `estimated` true are
+  estimates. Every rendering of one ends with the word "estimated", including
+  the per-window amount cell on the plan's own page. An estimate never appears
+  without that word.
+- A plan with an empty `includedQuota` publishes no quota. The page says so.
+  That is not shown as a quota of zero.
+- `discontinued` plans are dropped (6 in the snapshot). `limited` and `sold_out`
+  plans stay, with the status shown on the page.
+
+## New pages
+
+- `/coding/` lists all 119 live plans: by seller, then the ones with a published
+  price, then the ones without.
+- `/coding/<slug>/` for each live plan: every published price, the included
+  quota with its source, the models covered, and the other plans of the same
+  product. Where the plan restates a subscription already on the site (the
+  Claude and ChatGPT plans do), the page links to that subscription's regional
+  prices.
+- 20 new comparison pages under `/vs/`, one per pair the data can actually
+  price. A pair is skipped when either plan is not live or when neither side
+  has a published price. The four priority pairs all have pages:
+  `ollama-coding-plan-pro-vs-opencode-token-plan-go`,
+  `opencode-token-plan-go-vs-anthropic-claude-product-subscription-pro`,
+  `ollama-coding-plan-pro-vs-anthropic-claude-product-subscription-pro`,
+  `github-token-plan-pro-vs-opencode-token-plan-go`.
+- The existing 23 subscription comparisons gain a "Coding plan price and quota"
+  section. Claude and ChatGPT plans have a matching entry in the coding-plan
+  data; Google AI plans do not, and the section says so instead of leaving a
+  blank.
+
+## Links
+
+Every coding-plan page links to the plan's own hvoyai page, taken from the
+`url` field of the data. A comparison links to the hvoyai compare page only
+when that page was verified to return HTTP 200 (2026-12-09); the verified slugs
+are listed in `COMPARE_SLUGS` in `scripts/coding-plans.mjs`. The slug order
+follows no rule derivable from the data, which is why it is a list rather than
+a function. Pairs with no verified compare page get no compare link. The two
+Z.ai International pairs named in the addendum
+(`zhipu-intl-coding-plan-lite-vs-zhipu-intl-coding-plan-pro` and
+`zhipu-intl-coding-plan-pro-vs-zhipu-intl-coding-plan-max`) return 404, so they
+are not linked.
+
+## Self-check
+
+- `node scripts/verify-build.mjs`: PASS, all 20 items, 169 pages.
+- `node scripts/negative-test.mjs`: PASS, 64 mutations rejected, all 20 gate
+  items covered. The new mutations cover an invented coding-plan price, an
+  unpublished price filled in, an estimated quota losing its mark, an invented
+  quota figure, a coding-plan page dropped from `llms.txt`, a coding comparison
+  losing its hvoyai link, and a link to a coding-plan page that is not in the
+  data.
+- The workflow is unchanged in shape: `sync-data.mjs`, then `generate-site.mjs`
+  into `$RUNNER_TEMP/site`, then `verify-build.mjs`, then `negative-test.mjs`,
+  then `rsync --delete` into the checkout. `sync-data.mjs` now also fetches
+  `coding-plans.json` and fails the build on a feed whose shape it cannot
+  render honestly.
+- `BingSiteAuth.xml` is not generated. It is not in the build output, not in
+  the sitemap, and the negative test rejects a build that contains one. The
+  copy in `dist/` is untouched (sha256 `e8ffe8a1…508fb6`).
+
+V2 COMPLETE

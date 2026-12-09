@@ -34,6 +34,9 @@ const VA = 'vs/claude-pro-vs-api/index.html';
 const PR = 'claude/index.html';
 const METHOD = 'method/index.html';
 const IDX = 'vs/index.html';
+const CODING = 'coding/index.html';
+const CP = 'coding/ollama-coding-plan-pro/index.html';
+const CV = 'vs/ollama-coding-plan-pro-vs-opencode-token-plan-go/index.html';
 const inMain = (fn) => (s) => s.replace(/<main>[\s\S]*<\/main>/, (m) => fn(m));
 
 const MUTATIONS = [
@@ -99,8 +102,16 @@ const MUTATIONS = [
   ['non-partner station named', 'WORD-1', (d) => edit(d, METHOD, (s) => s.replace('</main>', '<p>Also compare duckcoding.</p></main>'))],
   ['test method internal leaked', 'WORD-1', (d) => edit(d, VA, (s) => s.replace('</main>', '<p>Each probe requests the model id directly.</p></main>'))],
   ['plan quota figure invented', 'WORD-1', (d) => edit(d, V, (s) => s.replace('not in this dataset</td>', 'about 225 messages per 5 hours</td>'))],
-  ['off-data product named', 'WORD-1', (d) => edit(d, HOME, (s) => s.replace('</main>', '<p>See also Ollama Pro vs Claude Pro.</p></main>'))],
+  ['off-data product named', 'WORD-1', (d) => edit(d, HOME, (s) => s.replace('</main>', '<p>See also planforge pricing.</p></main>'))],
   ['BingSiteAuth.xml generated', 'WORD-1', (d) => write(d, 'BingSiteAuth.xml', '<?xml version="1.0"?><users><user>X</user></users>')],
+  // coding plans (ADDENDUM-V2): unpublished prices, estimated quotas, new page types
+  ['coding plan price invented', 'GEO-7', (d) => edit(d, CP, (s) => s.replace(/(<span data-fact="cp:ollama-coding-plan-pro">)[^<]+/, '$1$15.00'))],
+  ['unpublished price filled in', 'GEO-7', (d) => edit(d, CODING, (s) => s.replace(/(<span data-fact="cp:openai-codex-product-subscription-enterprise">)[^<]+/, '$1$30.00'))],
+  ['estimated quota mark dropped', 'GEO-7', (d) => edit(d, 'coding/zhipu-intl-coding-plan-lite/index.html', (s) => s.replaceAll('48M–97M tokens per week, estimated', '48M–97M tokens per week'))],
+  ['quota figure invented', 'WORD-1', (d) => edit(d, CV, (s) => s.replaceAll('not published', '500 requests per rolling 5 hours'))],
+  ['coding plan page dropped from llms.txt', 'GEO-1', (d) => edit(d, 'llms.txt', (s) => s.replace('- [Ollama Pro](https://planversus.github.io/coding/ollama-coding-plan-pro/)\n', ''))],
+  ['coding comparison loses its hvoyai link', 'FUNNEL-2', (d) => edit(d, CV, (s) => s.replace(/<a href="https:\/\/www\.hvoyai\.com\/en\/coding-plans\/ollama\/coding_plan\/"[^>]*>([^<]*)<\/a>/, '$1'))],
+  ['link to an unverified coding plan page', 'FUNNEL-4', (d) => edit(d, CODING, (s) => s.replace('</main>', '<p><a href="https://www.hvoyai.com/en/coding-plans/ollama/coding_plan_extra/">Extra plan</a></p></main>'))],
 ];
 
 const run = (dir) => spawnSync(process.execPath, [VERIFY, dir], { encoding: 'utf8' });

@@ -8,6 +8,7 @@
  *   official-plans-{chatgpt,claude,gemini}.json  hvoyai official subscription prices
  *   model-leaderboards.json                      hvoyai/awesome-ai-api relay offers
  *   relay-site-details.json                      latest test result + official-price ratio
+ *   coding-plans.json                            hvoyai/awesome-ai-api coding-plan prices and quotas
  * and writes fully pre-rendered HTML. No page fetches anything at runtime and no
  * JavaScript is shipped.
  *
@@ -25,6 +26,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadCodingPlans, quotaLines, quotaAmount, priceLines, headlinePrice, compareUrl as codingCompareUrl, STATUS_LABEL, WINDOWS } from './coding-plans.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REF = path.join(ROOT, 'reference');
@@ -118,6 +120,51 @@ const PAIRS = [
   { a: 'google-ai-pro', b: 'api', angle: 'Google AI Pro or the Gemini API? The plan is a Google bundle; the API is per token. This page fixes one usage and prices the Gemini models through relays against the plan.' },
 ];
 
+/**
+ * Coding plans featured on the home page and given their own /coding/<slug>/ page.
+ * Each needs a live plan with a published price; a ref that disappears from the
+ * data is skipped, not left as an empty page. Picked for search demand (hvoyai
+ * GSC, 3 months to 2026-12-08) and so every seller with a priced plan is represented.
+ */
+const CODING_FEATURED = [
+  'ollama/coding_plan/pro', 'opencode/token_plan/go', 'github/token_plan/pro', 'github/token_plan/pro_plus',
+  'zhipu_intl/coding_plan/lite', 'zhipu_intl/coding_plan/pro', 'cursor/product_subscription/pro',
+  'cursor/product_subscription/pro_plus', 'xiaomi_mimo/token_plan/lite', 'minimax/m_plan/go',
+  'kimi/coding_plan/moderato', 'volcengine_ark/coding_plan/pro', 'tencent/token_plan/pro_token_plan',
+  'aliyun_bailian/coding_plan/pro', 'huawei/token_plan/pro', 'stepfun/coding_plan/flash_pro',
+];
+
+/**
+ * Coding-plan comparison pages, referenced by plan ref. `angle` is hand-written
+ * per page so no two share their body copy. A pair whose plan is not live, or
+ * has no published price on either side, is skipped. The four priority pairs
+ * (ollama vs opencode, opencode go vs claude pro, ollama pro vs claude pro,
+ * github copilot pro vs opencode go) lead; the rest are the pairs the data can
+ * actually price.
+ */
+const CODING_PAIRS = [
+  { a: 'ollama/coding_plan/pro', b: 'opencode/token_plan/go', angle: 'The pair people search for most. Both are coding plans rather than chat subscriptions: Ollama Pro is a flat monthly price with no published quota in the data, OpenCode Go publishes a first-month price and then a regular monthly price, also with no quota. This page compares the prices that are published and says so where they are not.' },
+  { a: 'opencode/token_plan/go', b: 'anthropic_claude/product_subscription/pro', angle: 'OpenCode Go against Claude Pro, both in the same price band. One is a coding plan priced in one currency; the other is a subscription sold in dozens of regions. The quota side is thin: neither plan publishes an included quota in the data used here.' },
+  { a: 'ollama/coding_plan/pro', b: 'anthropic_claude/product_subscription/pro', angle: 'Ollama Pro and Claude Pro carry the same published monthly price, so the useful differences are what each one publishes beyond the price: regions and a per-token alternative for Claude, models covered for Ollama, and no quota figure for either.' },
+  { a: 'github/token_plan/pro', b: 'opencode/token_plan/go', angle: 'GitHub Copilot Pro against OpenCode Go. Copilot publishes an included credit quota; OpenCode Go publishes none. The prices are close, so the quota and the models covered are the part of the comparison the price alone cannot answer.' },
+  { a: 'github/token_plan/pro', b: 'github/token_plan/pro_plus', angle: 'The two GitHub Copilot plans with published prices and published credit quotas. The step up in price comes with a step up in credits; both figures are official, so neither is marked as an estimate.' },
+  { a: 'zhipu_intl/coding_plan/lite', b: 'zhipu_intl/coding_plan/pro', angle: 'The two Z.ai International coding plans with the widest price gap that the data prices in US dollars. Both publish credit quotas and an estimated weekly token range; the estimate is labelled as one.' },
+  { a: 'zhipu_intl/coding_plan/pro', b: 'anthropic_claude/product_subscription/max_5x', angle: 'Z.ai International Pro against Claude Max 5x. One publishes a credit quota and an estimated token range; the other publishes a price in many regions and no quota. The page keeps those as separate facts instead of converting one into the other.' },
+  { a: 'cursor/product_subscription/pro', b: 'anthropic_claude/product_subscription/pro', angle: 'Cursor Pro and Claude Pro at the same published monthly price. Cursor publishes no included quota in the data; Claude publishes regional prices and, through the relay data, a per-token alternative. Neither number is inferred from the other.' },
+  { a: 'cursor/product_subscription/pro', b: 'cursor/product_subscription/pro_plus', angle: 'Cursor Pro against Cursor Pro+. The data has a price for each and a list of models covered, and no included quota for either, so the comparison stops at what is published.' },
+  { a: 'xiaomi_mimo/token_plan/lite', b: 'xiaomi_mimo/token_plan/standard', angle: 'Xiaomi publishes both a yuan and a dollar price for these two token plans, plus a credit quota. The dollar figure is the one used for comparison; the yuan price is listed alongside it.' },
+  { a: 'ollama/coding_plan/pro', b: 'openai_codex/product_subscription/plus', angle: 'Ollama Pro against ChatGPT Plus, the same published monthly price in the US. Plus has regional prices and a per-token alternative in the relay data; Ollama Pro has a list of models covered and no published quota.' },
+  { a: 'kimi/coding_plan/andante', b: 'kimi/coding_plan/moderato', angle: 'Two Kimi coding-plan tiers. The data marks both as sold out, which the page says plainly, and both prices are in yuan with no published dollar price. Their quotas are estimated, so they are labelled as estimates.' },
+  { a: 'volcengine_ark/coding_plan/lite', b: 'volcengine_ark/coding_plan/pro', angle: 'Volcengine Ark\'s two coding-plan tiers, both priced in yuan with a first-month price and a regular price. Availability is limited, and every quota figure in the data is an estimate, which is how the page presents them.' },
+  { a: 'tencent/token_plan/lite_token_plan', b: 'tencent/token_plan/pro_token_plan', angle: 'Tencent Cloud\'s TokenHub token plan, lite against pro. Both are priced in yuan with no published dollar price, and both publish an official quota, so nothing on this page is estimated.' },
+  { a: 'minimax/m_plan/go', b: 'minimax/m_plan/explore', angle: 'MiniMax\'s M Plan, Go against Explore. Both are priced in yuan with a monthly and a yearly price, and neither publishes an included quota, so the page compares price and models covered only.' },
+  { a: 'aliyun_bailian/coding_plan/pro', b: 'aliyun_bailian/token_plan/pro', angle: 'Alibaba Cloud Model Studio\'s coding plan against its token plan, both at the pro tier and both priced in yuan. The coding plan publishes request quotas and estimated token quotas; the token plan publishes an official quota. Each is labelled for what it is.' },
+  { a: 'huawei/token_plan/standard', b: 'huawei/token_plan/pro', angle: 'Huawei Cloud\'s token plan, standard against pro, priced in yuan. Availability is limited, and the included quotas are estimates, so the page says both.' },
+  { a: 'stepfun/coding_plan/flash_plus', b: 'stepfun/coding_plan/flash_pro', angle: 'StepFun\'s Step Plan, Flash Plus against Flash Pro. Both publish a monthly, quarterly and yearly yuan price and an official quota, so the comparison needs no estimate.' },
+  { a: 'zhipu/coding_plan/lite', b: 'zhipu/coding_plan/pro', angle: 'Zhipu\'s China coding plan, lite against pro, priced in yuan and sold only in China. Both publish official quotas, which are shown as published; the international Z.ai plans are a separate product with their own pages.' },
+  { a: 'github/token_plan/pro', b: 'openai_codex/product_subscription/plus', angle: 'GitHub Copilot Pro against ChatGPT Plus. Copilot is the cheaper of the two and publishes a credit quota; Plus is a subscription with regional prices and a per-token alternative. The page keeps the credit quota and the token price as separate figures.' },
+];
+
 const HOME = {
   title: 'AI Subscription vs API Cost: Claude, ChatGPT and Gemini Plans Compared',
   h1: 'AI subscription vs API: official plans against AI API relay pay-as-you-go',
@@ -130,6 +177,7 @@ const readJson = (f) => JSON.parse(fs.readFileSync(path.join(REF, f), 'utf8'));
 const boards = readJson('model-leaderboards.json');
 const details = readJson('relay-site-details.json');
 const planData = Object.fromEntries(PRODUCTS.map((p) => [p.key, readJson(`official-plans-${p.key}.json`)]));
+const coding = loadCodingPlans(REF);
 
 const usFx = planData.chatgpt.items.find((i) => i.countryCode === 'US' && i.currencyCode === 'USD' && i.channelSlug === 'web_direct' && i.fxValid && i.fxRateToCny > 0);
 if (!usFx) throw new Error('no USD→CNY rate in official-plans-chatgpt.json');
@@ -232,6 +280,47 @@ const vsName = (v) => `${planBySlug[v.a].name} vs ${v.b === 'api' ? 'API' : plan
 const vsOf = (slug) => VS.filter((v) => v.a === slug || v.b === slug);
 const vsOfProduct = (key) => VS.filter((v) => planBySlug[v.a].product === key || (v.b !== 'api' && planBySlug[v.b].product === key));
 
+// ---- coding plans (hvoyai/awesome-ai-api coding-plans.json)
+/** A coding plan joined to the official subscription it restates, when one exists. */
+const OFFICIAL_OF = {};
+for (const [key, j] of Object.entries(planData)) {
+  for (const pl of j.plans) {
+    const slug = slugify(pl.planName.en);
+    if (planBySlug[slug]) OFFICIAL_OF[`${key}/${pl.planKey}`] = planBySlug[slug];
+  }
+}
+const codingOfficial = (cp) => {
+  const m = /^(anthropic_claude|openai_codex)\/product_subscription\/([a-z0-9_]+)$/.exec(cp.ref);
+  if (!m) return null;
+  const key = `${m[1] === 'anthropic_claude' ? 'claude' : 'chatgpt'}/${m[2].replaceAll('_', '-')}-monthly`;
+  return OFFICIAL_OF[key] ?? OFFICIAL_OF[key.replace(/-monthly$/, '')] ?? null;
+};
+const codingFullName = (cp) => {
+  const base = cp.planName.toLowerCase().startsWith(cp.provider.toLowerCase()) ? cp.planName : `${cp.provider} ${cp.planName}`;
+  const same = coding.live.filter((c) => c.provider === cp.provider && c.planName === cp.planName);
+  return same.length > 1 ? `${base} (${cp.productName})` : base;
+};
+const CODING = coding.live.map((cp) => ({ ...cp, name: codingFullName(cp), official: codingOfficial(cp) }));
+const codingByRef = Object.fromEntries(CODING.map((c) => [c.ref, c]));
+const codingBySlug = Object.fromEntries(CODING.map((c) => [c.slug, c]));
+const priced = (cp) => headlinePrice(cp) != null;
+const codingGroups = () => {
+  const groups = new Map();
+  for (const cp of CODING) {
+    const g = groups.get(cp.url) ?? { url: cp.url, provider: cp.provider, productName: cp.productName, plans: [] };
+    g.plans.push(cp);
+    groups.set(cp.url, g);
+  }
+  return [...groups.values()].sort((a, b) => a.provider.localeCompare(b.provider) || a.productName.localeCompare(b.productName));
+};
+const FEATURED = CODING_FEATURED.map((r) => codingByRef[r]).filter((cp) => cp && priced(cp));
+const CODING_VERIFIED = CODING.map((c) => c.lastVerifiedAt).sort().at(-1);
+
+const CVS = CODING_PAIRS.filter((x) => codingByRef[x.a] && codingByRef[x.b] && (priced(codingByRef[x.a]) || priced(codingByRef[x.b])))
+  .map((x) => ({ ...x, slug: `${codingByRef[x.a].slug}-vs-${codingByRef[x.b].slug}`, url: `/vs/${codingByRef[x.a].slug}-vs-${codingByRef[x.b].slug}/`, compare: codingCompareUrl(x.a, x.b) }));
+const cvName = (v) => `${codingByRef[v.a].name} vs ${codingByRef[v.b].name}`;
+const cvOf = (ref) => CVS.filter((v) => v.a === ref || v.b === ref);
+
 const REGION_COUNT = new Set(PLANS.flatMap((p) => p.web.map((i) => i.countryCode))).size;
 const TOT = { plans: PLANS.length, regions: REGION_COUNT, pairs: VS.length, models: MODELS.length, products: LIVE.length };
 
@@ -268,6 +357,21 @@ const buys = (p, m) => {
   const r = planUsd(p) / (m.med / RATE);
   return fact(`buy:${p.slug}:${m.slug}`, `${F.tok(USAGE.inM * r)} input + ${F.tok(USAGE.outM * r)} output tokens`);
 };
+const usdText = (v) => F.usd(v);
+/** The one figure a coding plan shows as its price: published USD, else the local monthly price, else "—". */
+const codingPriceText = (cp) => {
+  const h = headlinePrice(cp);
+  if (!h) return '—';
+  if (h.usd != null) return usdText(h.usd);
+  return h.text;
+};
+const CP = {
+  price: (cp) => fact(`cp:${cp.slug}`, codingPriceText(cp)),
+  quota: (cp) => fact(`cq:${cp.slug}`, quotaLines(cp).join('; ') || 'not published'),
+  prices: (cp) => fact(`cpr:${cp.slug}`, priceLines(cp).join('; ') || 'not published'),
+  models: (cp) => fact(`cm:${cp.slug}`, cp.modelsCovered.length),
+  status: (cp) => fact(`cs:${cp.slug}`, STATUS_LABEL[cp.status] ?? cp.status),
+};
 
 // =============================================================== RENDER HELPERS
 
@@ -303,7 +407,7 @@ const itemList = (name, items) => ({
 /** FAQ text is plain text; HTML answers are produced by escaping, so markup and JSON-LD always match. */
 const faqHtml = (faq, heading = 'Questions and answers') => `<section id="faq"><h2>${esc(heading)}</h2>\n${faq.map(([q, a]) => `<details class="q"><summary><h3>${esc(q)}</h3></summary><p>${esc(a)}</p></details>`).join('\n')}\n</section>`;
 
-const NAV = () => [['/', 'Home'], ...LIVE.map((p) => [`/${p.key}/`, `${p.name} plans`]), ['/vs/', 'All comparisons'], ['/method/', 'Method']];
+const NAV = () => [['/', 'Home'], ...LIVE.map((p) => [`/${p.key}/`, `${p.name} plans`]), ['/coding/', 'Coding plans'], ['/vs/', 'All comparisons'], ['/method/', 'Method']];
 
 const stamp = () => `<p class="stamp">Data updated: <time datetime="${DATA_DATE}">${DATA_DATE}</time> · subscription prices verified ${PLANS_DATE} · relay prices from the ${WINDOW.from} to ${WINDOW.to} window (Asia/Shanghai)</p>`;
 const assumption = () => `<p class="assume" id="assumption"><strong>Usage assumption.</strong> Every relay cost on this page is for ${USAGE_TEXT} on one model, priced at AI API relay offers that passed their latest test in hvoyai's data. Dollar figures use ¥${RATE} per $1 (rate dated ${FX_DATE}). Your own usage will differ; the <a href="/method/">cost method</a> explains how to rescale.</p>`;
@@ -341,8 +445,8 @@ ${stamp()}
 ${pg.body}
 </main>
 <footer>
-<p class="note"><strong>Coding-plan quotas are not shown.</strong> The usage each plan includes is not in the data this site uses, so ${BRAND} neither shows nor estimates it. Hvoy AI tracks plan quotas in its <a href="${LINKS.codingPlansHub}">AI coding plan comparison</a>.</p>
-<p>Sources: subscription prices from Hvoy AI's official-plans data (hvoyai.com); AI API relay prices and latest test results from Hvoy AI's open relay dataset (hvoyai.com, hvoyai/awesome-ai-api). ${BRAND} is an independent comparison built on that data; for live relay rankings see <a href="${HVEN}/">Hvoy AI in English</a>.</p>
+<p class="note"><strong>Unpublished figures stay unpublished.</strong> Where a coding plan has no published price, ${BRAND} shows "—" and says the price is not published. A quota marked estimated in Hvoy AI's data is labelled "estimated" wherever it appears. ${BRAND} adds no figure of its own.</p>
+<p>Sources: subscription prices from Hvoy AI's official-plans data (hvoyai.com); coding plan prices and quotas from Hvoy AI's <a href="${LINKS.codingPlansHub}">coding plan data</a> (hvoyai.com); AI API relay prices and latest test results from Hvoy AI's open relay dataset (hvoyai.com, hvoyai/awesome-ai-api). ${BRAND} is an independent comparison built on that data; for live relay rankings see <a href="${HVEN}/">Hvoy AI in English</a>.</p>
 </footer>
 </body>
 </html>
@@ -371,6 +475,13 @@ const modelRow = (m, extra = []) => `<tr data-model="${m.slug}"><th scope="row">
 ].join('')}</tr>`;
 const modelTable = (models, caption) => table(caption, MODEL_HEAD, models.map((m) => modelRow(m)));
 
+const CODING_HEAD = ['Coding plan', 'Published price / month', 'Included quota', 'Models covered', 'Status', 'Detail'];
+const codingRow = (cp) => `<tr data-coding="${cp.slug}"><th scope="row">${esc(cp.name)}</th>${[
+  td(CODING_HEAD[1], CP.price(cp), 'num'), td(CODING_HEAD[2], CP.quota(cp)), td(CODING_HEAD[3], CP.models(cp), 'num'),
+  td(CODING_HEAD[4], CP.status(cp)), td(CODING_HEAD[5], `<a href="/coding/${cp.slug}/">${esc(cp.name)} detail</a>`),
+].join('')}</tr>`;
+const codingTable = (plans, caption) => table(caption, CODING_HEAD, plans.map(codingRow));
+
 const regionList = (plans) => {
   const codes = [...SHOW_REGIONS];
   for (const p of plans) if (!codes.includes(p.cheapest.countryCode)) codes.push(p.cheapest.countryCode);
@@ -389,6 +500,7 @@ const regionTable = (plans, caption) => {
 
 const vsLink = (v) => `<a href="${v.url}">${esc(vsName(v))}</a>`;
 const vsList = (list) => `<ul class="vs-list">\n${list.map((v) => `<li>${vsLink(v)} <span class="muted">${v.b === 'api' ? `${F.usd(planUsd(planBySlug[v.a]))} a month vs per-token` : `${F.usd(planUsd(planBySlug[v.a]))} vs ${F.usd(planUsd(planBySlug[v.b]))} a month in the US`}</span></li>`).join('\n')}\n</ul>`;
+const vsListCoding = (list) => `<ul class="vs-list">\n${list.map((v) => `<li><a href="${v.url}">${esc(cvName(v))}</a> <span class="muted">${codingPriceText(codingByRef[v.a])} vs ${codingPriceText(codingByRef[v.b])} / month</span></li>`).join('\n')}\n</ul>`;
 const cta = (links) => `<p class="cta-row">${links.map(([u, t], i) => `<a href="${u}" class="${i ? 'cta alt' : 'cta'}">${esc(t)}</a>`).join(' ')}</p>`;
 const answer = (html) => `<div class="answer" id="summary">${html}</div>`;
 const pct = (x) => `${Math.round(x * 100)}%`;
@@ -416,7 +528,8 @@ const featured = (key) => plansOf(key).find((p) => planUsd(p) >= 15) ?? plansOf(
     ['Is an AI subscription cheaper than paying for the API?', `It depends on how much you use. At ${USAGE_TEXT}, ${feats.map((p) => refModel(p.product) && `${refModel(p.product).name} costs ${medM(refModel(p.product))} a month at the median AI API relay price, against ${usdP(p)} for ${p.name}`).filter(Boolean).join('; ')}. Below that usage the per-token route costs proportionally less; above it, more.`],
     ['What usage does PlanVersus assume?', `${USAGE.inM} million input tokens and ${USAGE.outM} million output tokens a month on one model. It is a fixed reference point, not a measurement of typical use. Relay costs scale linearly, so half the usage costs half as much.`],
     ['Where do the prices come from?', `Subscription prices are Hvoy AI's official-plans data for ${TOT.regions} regions, verified ${PLANS_DATE}. Relay prices come from Hvoy AI's open relay dataset for the ${WINDOW.from} to ${WINDOW.to} window. Only relay offers that passed their latest test count.`],
-    ['Why is there no coding-plan quota column?', 'The usage each subscription includes is not in the data this site uses. Rather than guess, PlanVersus compares price only and links to Hvoy AI\'s coding-plan pages, which track quotas.'],
+    ['Why do some coding plans show "—" for the price?', 'The seller has not published a price in the data. PlanVersus shows "—" and says the price is not published rather than guess one. A plan marked free is shown as $0.00, which is a published price, not a missing one.'],
+    ['Why are some quotas marked "estimated"?', 'Hvoy AI marks a quota as estimated when it is derived rather than copied from the seller\'s own wording. PlanVersus repeats that mark on every such figure and never drops it.'],
     ['What is an AI API relay?', 'An AI API relay resells access to model APIs such as Claude, GPT and Gemini, billed per token and usually below the official rate. Hvoy AI monitors relays independently and publishes their prices and latest test results.'],
   ];
   const url = '/';
@@ -430,6 +543,10 @@ ${assumption()}
 ${planTable(PLANS, `Official monthly subscription prices, ${TOT.plans} plans, verified ${PLANS_DATE}`)}
 <p>Per-product detail: ${LIVE.map((p) => `<a href="/${p.key}/">${p.name} subscription vs API</a>`).join(', ')}.</p>
 </section>
+<section id="coding"><h2>Coding plans: published price and included quota</h2>
+<p>${CODING.length} coding plans from ${coding.sellers} sellers, with the price and quota each one publishes. "—" means the seller has not published a price; a quota marked estimated is one Hvoy AI derived rather than copied from the seller. The ${FEATURED.length} plans below are the ones people compare most; <a href="/coding/">every coding plan</a> lists the rest.</p>
+${codingTable(FEATURED, `Coding plan prices and quotas, ${FEATURED.length} of ${CODING.length} plans, verified up to ${CODING_VERIFIED}`)}
+</section>
 <section id="relay"><h2>Pay-as-you-go: monthly AI API relay cost at the fixed usage</h2>
 <p>What ${USAGE_TEXT} costs on each model through AI API relays: the lowest and the median offer that passed its latest test, and the implied official API rate for reference.</p>
 ${modelTable(MODELS, `Monthly AI API relay cost for ${USAGE_TEXT}, ${TOT.models} models, window ${WINDOW.from} to ${WINDOW.to}`)}
@@ -439,6 +556,8 @@ ${modelTable(MODELS, `Monthly AI API relay cost for ${USAGE_TEXT}, ${TOT.models}
 ${vsList(VS.filter((v) => v.b !== 'api'))}
 <h3>Subscription against API</h3>
 ${vsList(VS.filter((v) => v.b === 'api'))}
+<h3>Coding plan against coding plan</h3>
+${vsListCoding(CVS)}
 <p>Every comparison in one table: <a href="/vs/">all plan comparisons</a>.</p>
 </section>
 <section id="read"><h2>How to read these numbers</h2>
@@ -517,6 +636,30 @@ const sideRows = (cols) => {
   const row = (label, f, cls = 'num') => `<tr><th scope="row">${label}</th>${cols.map((c) => td(c.label, f(c), cls)).join('')}</tr>`;
   return row;
 };
+/**
+ * The coding-plan column for a subscription comparison. Claude and ChatGPT plans
+ * have a matching entry in the coding-plan data; Google AI plans do not, and the
+ * column says so instead of leaving a blank.
+ */
+const codingColumn = (plans) => {
+  const cols = plans.map((p) => ({ plan: p, cp: CODING.find((c) => c.official === p) ?? null, label: p.name }));
+  const row = sideRows(cols);
+  const cell = (c, f) => (c.cp ? f(c.cp) : 'no coding plan in the data');
+  const rows = [
+    row('Coding plan', (c) => cell(c, (cp) => esc(cp.productName)), ''),
+    row('Published price / month', (c) => cell(c, (cp) => CP.price(cp))),
+    row('All published prices', (c) => cell(c, (cp) => CP.prices(cp)), ''),
+    row('Included quota', (c) => cell(c, (cp) => CP.quota(cp)), ''),
+    row('Models covered', (c) => cell(c, (cp) => CP.models(cp))),
+    row('Status', (c) => cell(c, (cp) => CP.status(cp)), ''),
+    row('Coding plan detail', (c) => (c.cp ? `<a href="${c.cp.url}">${esc(c.cp.name)} quotas on Hvoy AI</a>` : 'n/a'), ''),
+  ];
+  const names = plans.map((p) => p.name).join(' and ');
+  return `<section id="coding"><h2>Coding plan price and quota</h2>
+<p>The same ${plans.length === 1 ? 'plan' : 'plans'} in Hvoy AI's coding-plan data, which is where a published quota lives. A quota marked estimated was derived rather than copied from the seller; "—" means no price is published. ${names.includes('Google') ? 'Google AI plans have no coding-plan entry in the data, so that column says so.' : ''}</p>
+${table(`Coding plan price and included quota for ${names}`, ['Item', ...plans.map((p) => esc(p.name))], rows, 'side')}
+</section>`;
+};
 for (const v of VS) {
   const a = planBySlug[v.a];
   const url = v.url;
@@ -564,6 +707,7 @@ for (const v of VS) {
     sections = `<section id="side"><h2>${esc(a.name)} and ${esc(b.name)} side by side</h2>
 ${table(`${a.name} vs ${b.name}: official prices and AI API relay cost at ${USAGE_TEXT}`, ['Item', esc(a.name), esc(b.name)], rows, 'side')}
 </section>
+${codingColumn([a, b])}
 <section id="regions"><h2>${esc(a.name)} vs ${esc(b.name)} by region</h2>
 ${regionTable([a, b], `${a.name} and ${b.name} web prices by region (local currency, ≈ USD), verified ${PLANS_DATE}`)}
 </section>`;
@@ -589,6 +733,7 @@ ${regionTable([a, b], `${a.name} and ${b.name} web prices by region (local curre
 <p>Each ${esc(prod.family)} model's monthly cost at ${USAGE_TEXT} through AI API relays, and how much of that model ${esc(a.name)}'s US price buys at the median relay price.</p>
 ${table(`${a.name} (${usdP(a)} a month) against AI API relay cost of ${prod.family} models at ${USAGE_TEXT}`, [...MODEL_HEAD, extraHead], rows)}
 </section>
+${codingColumn([a])}
 <section id="plan"><h2>${esc(a.name)} price by region</h2>
 ${regionTable([a], `${a.name} web prices by region (local currency, ≈ USD), verified ${PLANS_DATE}`)}
 </section>`;
@@ -609,25 +754,149 @@ ${faqHtml(faq)}`;
   PAGES.push({ url, title, description, h1, body, trail, graph: [pageNode({ url, title, description }), crumbsNode(trail), ...graph, faqNode(faq)] });
 }
 
+// ---- /coding/ index and per-plan pages
+{
+  const url = '/coding/';
+  const trail = [['Home', '/'], ['Coding plans', url]];
+  const title = `Coding Plan Prices and Quotas: ${coding.sellers} Sellers, ${CODING.length} Plans`;
+  const description = `${CODING.length} AI coding plans from ${coding.sellers} sellers: the published monthly price, the included quota with estimates labelled, and the models covered. Prices not published are shown as "—".`;
+  const groups = codingGroups();
+  const groupRows = groups.map((g) => `<tr data-group="${esc(g.plans[0].slug)}"><th scope="row"><a href="${g.url}">${esc(g.productName)} on Hvoy AI</a></th>${td('Seller', esc(g.provider))}${td('Plans', g.plans.map((cp) => `<a href="/coding/${cp.slug}/">${esc(cp.planName)}</a>`).join(', '))}${td('Published prices', g.plans.filter(priced).length, 'num')}</tr>`);
+  const sample = FEATURED[0];
+  const body = `${answer(`<p>${CODING.length} coding plans from ${coding.sellers} sellers, verified up to ${CODING_VERIFIED}. ${CODING.filter(priced).length} publish a monthly price; the other ${CODING.filter((c) => !priced(c)).length} are shown as "—" because the price is not published. ${CODING.filter((c) => quotaLines(c).length).length} publish an included quota, and every figure marked estimated in the data is labelled "estimated" here. ${esc(sample.name)} publishes ${CP.price(sample)} a month.</p>`)}
+${cta([[LINKS.codingPlansHub, 'AI coding plan comparison on Hvoy AI'], [LINKS.compareHub, 'Coding plan comparisons on Hvoy AI']])}
+${assumption()}
+<section id="sellers"><h2>Plans by seller</h2>
+<p>Each row is one seller's product and links to its page on Hvoy AI, which carries the quota detail. Plan names link to the PlanVersus page for that plan.</p>
+${table(`Coding plans by seller, ${groups.length} products, ${CODING.length} plans`, ['Product', 'Seller', 'Plans', 'Plans with a published price'], groupRows)}
+</section>
+<section id="priced"><h2>Plans with a published price</h2>
+${codingTable(CODING.filter(priced), `Coding plans with a published monthly price, verified up to ${CODING_VERIFIED}`)}
+</section>
+<section id="unpublished"><h2>Plans with no published price</h2>
+<p>These plans are in the data but the seller has not published a monthly price. The price is shown as "—" on every page, not guessed.</p>
+${codingTable(CODING.filter((c) => !priced(c)), 'Coding plans with no published monthly price')}
+</section>
+<section id="compare"><h2>Coding plan comparisons</h2>
+${vsListCoding(CVS)}
+</section>`;
+  PAGES.push({
+    url, title, description, h1: 'Coding plan prices and quotas', body, trail,
+    graph: [pageNode({ url, title, description }, 'CollectionPage'), crumbsNode(trail), itemList('Coding plans', CODING.map((c) => [c.name, `/coding/${c.slug}/`])), faqNode([]) ].filter((n) => n['@type'] !== 'FAQPage' || n.mainEntity?.length),
+  });
+}
+
+for (const cp of CODING) {
+  const url = `/coding/${cp.slug}/`;
+  const trail = [['Home', '/'], ['Coding plans', '/coding/'], [cp.name, url]];
+  const title = `${cp.name} Coding Plan: ${codingPriceText(cp)} a Month, Quota and Models`;
+  const description = `${cp.name}: published price ${codingPriceText(cp)} a month, ${quotaLines(cp).length ? `quota ${quotaLines(cp)[0]}` : 'no included quota published'}, ${cp.modelsCovered.length} models covered. ${STATUS_LABEL[cp.status] ?? cp.status}, verified ${cp.lastVerifiedAt}.`;
+  const others = codingGroups().find((g) => g.url === cp.url).plans.filter((c) => c !== cp);
+  const matched = cp.modelsCovered.flatMap((n) => MODELS.filter((m) => m.name.toLowerCase() === n.toLowerCase()));
+  const faq = [
+    [`How much does ${cp.name} cost?`, priced(cp) ? `${cp.name} publishes ${priceLines(cp).join('; ')}. The monthly figure used on this site is ${codingPriceText(cp)}${cp.monthlyPriceUSD == null ? ', taken from the published local-currency price because no dollar price is published' : ''}.` : `${cp.name} has no published monthly price in the data, so this site shows "—" for it. No price is estimated.`],
+    [`What quota does ${cp.name} include?`, quotaLines(cp).length ? `${cp.name} publishes: ${quotaLines(cp).join('; ')}. A figure marked estimated was derived by Hvoy AI rather than copied from the seller, and this site repeats that mark.` : `${cp.name} publishes no included quota in the data used here, so none is shown. The absence is not a zero quota.`],
+    [`Which models does ${cp.name} cover?`, cp.modelsCovered.length ? `${cp.modelsCovered.join(', ')}: ${cp.modelsCovered.length} model${cp.modelsCovered.length === 1 ? '' : 's'} in the data for this plan.` : `${cp.name} lists no covered model in the data, so none is shown.`],
+  ];
+  const priceRows = cp.prices.length ? cp.prices.map((x, i) => `<tr data-price="${i}"><th scope="row">${esc(x.period.replaceAll('_', ' '))}</th>${td('Currency', esc(x.currency))}${td('Amount', x.kind === 'free' || x.amount === 0 ? `${esc(x.currency)} 0 (free)` : x.amount == null ? 'not published' : `${esc(x.currency)} ${Number(x.amount).toLocaleString('en-US')}`, 'num')}</tr>`) : [];
+  const quotaRows = cp.includedQuota.map((q, i) => `<tr data-quota="${i}"><th scope="row">${esc(WINDOWS.find(([k]) => k === q.window)?.[1] ?? q.window)}</th>${td('Unit', esc(q.unit))}${td('Amount', `${esc(quotaAmount(q))}${q.origin === 'derived' || q.estimated ? ', estimated' : ''}`, 'num')}${td('Source', q.origin === 'derived' || q.estimated ? 'estimated' : 'official')}</tr>`);
+  const body = `${answer(`<p>${esc(cp.name)} (${esc(cp.productName)}) publishes ${CP.price(cp)} a month${cp.monthlyPriceUSD == null && priced(cp) ? ', in local currency, with no dollar price published' : cp.monthlyPriceUSD == null ? '; the price is not published, so it is shown as "—"' : ''}. ${quotaLines(cp).length ? `Its included quota: ${CP.quota(cp)}.` : 'It publishes no included quota, so none is shown.'} It covers ${CP.models(cp)} models and is ${CP.status(cp)}. Verified ${cp.lastVerifiedAt}.</p>`)}
+${cta([[cp.url, `${cp.productName} quotas on Hvoy AI`], ...(cp.compare ? [] : [])])}
+${assumption()}
+<section id="price"><h2>Published price</h2>
+${priceRows.length ? table(`${cp.name} published prices, verified ${cp.lastVerifiedAt}`, ['Period', 'Currency', 'Amount'], priceRows) : '<p>No price is published for this plan. It is shown as "—" everywhere on this site, not estimated.</p>'}
+</section>
+<section id="quota"><h2>Included quota</h2>
+${quotaRows.length ? `${table(`${cp.name} included quota, verified ${cp.lastVerifiedAt}`, ['Window', 'Unit', 'Amount', 'Source'], quotaRows)}
+<p>A row marked estimated was derived rather than copied from the seller's own wording. This site repeats that mark and adds nothing of its own.</p>` : '<p>This plan publishes no included quota in the data, so none is shown. That is not the same as a quota of zero.</p>'}
+</section>
+<section id="models"><h2>Models covered</h2>
+${cp.modelsCovered.length ? `<p>${cp.modelsCovered.map((n) => esc(n)).join(', ')}.</p>` : '<p>No covered model is listed for this plan.</p>'}
+${matched.length ? `<p>${matched.length} of those models also have AI API relay prices in the data:</p>
+${modelTable(matched, `${cp.name} covered models that have AI API relay prices, at ${USAGE_TEXT}`)}` : ''}
+</section>
+${others.length ? `<section id="others"><h2>Other ${esc(cp.productName)} plans</h2>
+${codingTable(others, `Other ${cp.productName} plans`)}
+</section>` : ''}
+${cp.official ? `<section id="subscription"><h2>The same plan as a subscription</h2>
+<p>${esc(cp.name)} restates ${esc(cp.official.name)}, which is sold in ${P.regions(cp.official)} regions. Its official US web price is ${P.us(cp.official)} a month. <a href="/${cp.official.product}/">${esc(productOf(cp.official.product).name)} subscription vs API</a> has the regional prices and the per-token alternative.</p>
+</section>` : ''}
+${cvOf(cp.ref).length ? `<section id="compare"><h2>Comparisons</h2>
+${vsListCoding(cvOf(cp.ref))}
+</section>` : ''}
+${faqHtml(faq)}`;
+  PAGES.push({
+    url, title, description, h1: `${cp.name}: price, quota and models`, body, trail,
+    graph: [pageNode({ url, title, description }), crumbsNode(trail), faqNode(faq)],
+  });
+}
+
+// ---- coding-plan comparison pages
+for (const v of CVS) {
+  const a = codingByRef[v.a]; const b = codingByRef[v.b];
+  const url = v.url;
+  const trail = [['Home', '/'], ['All comparisons', '/vs/'], [cvName(v), url]];
+  const title = `${a.name} vs ${b.name}: ${codingPriceText(a)} vs ${codingPriceText(b)} a Month`;
+  const description = `${a.name} vs ${b.name}: published price ${codingPriceText(a)} vs ${codingPriceText(b)} a month, with the included quota of each and estimates labelled. Verified ${[a.lastVerifiedAt, b.lastVerifiedAt].sort().at(-1)}.`;
+  const cols = [{ cp: a, label: a.name }, { cp: b, label: b.name }];
+  const row = sideRows(cols);
+  const relayFor = (cp) => (cp.official ? refModel(cp.official.product) : null);
+  const rows = [
+    row('Seller', (c) => esc(c.cp.provider), ''),
+    row('Product', (c) => esc(c.cp.productName), ''),
+    row('Published price / month', (c) => CP.price(c.cp)),
+    row('All published prices', (c) => CP.prices(c.cp), ''),
+    row('Included quota', (c) => CP.quota(c.cp), ''),
+    row('Models covered', (c) => CP.models(c.cp)),
+    row('Status', (c) => CP.status(c.cp), ''),
+    row('Subscription price in the US', (c) => (c.cp.official ? P.us(c.cp.official) : 'not a regional subscription'), ''),
+    row('Relay cost / month, median', (c) => { const m = relayFor(c.cp); return m ? M.med(m) : 'no relay price in the data'; }),
+  ];
+  const faq = [
+    [`Which is cheaper, ${a.name} or ${b.name}?`, !priced(a) || !priced(b) ? `Only one side publishes a price: ${priced(a) ? a.name : b.name} at ${codingPriceText(priced(a) ? a : b)} a month. The other price is not published, so no comparison is invented for it.` : `${a.name} publishes ${codingPriceText(a)} a month and ${b.name} publishes ${codingPriceText(b)}.${priceLines(a).length > 1 || priceLines(b).length > 1 ? ' Both also publish other periods, listed in the table.' : ''}`],
+    [`What quota does each include?`, `${a.name}: ${quotaLines(a).join('; ') || 'no quota published'}. ${b.name}: ${quotaLines(b).join('; ') || 'no quota published'}. Figures marked estimated were derived rather than copied from the seller.`],
+    [`Do these plans cover the same models?`, `${a.name} covers ${a.modelsCovered.length} models and ${b.name} covers ${b.modelsCovered.length}. The overlap is ${a.modelsCovered.filter((n) => b.modelsCovered.some((m) => m.toLowerCase() === n.toLowerCase())).length} models.`],
+  ];
+  const links = [...(v.compare ? [[v.compare, `${a.planName} vs ${b.planName} quotas on Hvoy AI`]] : []), [a.url, `${a.productName} on Hvoy AI`], [b.url, `${b.productName} on Hvoy AI`]];
+  const body = `${answer(`<p>${esc(a.name)} publishes ${CP.price(a)} a month and ${esc(b.name)} publishes ${CP.price(b)}${priced(a) && priced(b) ? '' : '; where a price is missing it is not published, and it is shown as "—" rather than guessed'}. ${quotaLines(a).length || quotaLines(b).length ? `Quotas: ${esc(a.name)} ${CP.quota(a)}; ${esc(b.name)} ${CP.quota(b)}.` : 'Neither plan publishes an included quota, so none is shown.'} A figure marked estimated was derived, not copied from the seller.</p>`)}
+${cta(links)}
+${assumption()}
+<p class="angle">${esc(v.angle)}</p>
+<section id="side"><h2>${esc(a.name)} and ${esc(b.name)} side by side</h2>
+${table(`${a.name} vs ${b.name}: published price, included quota and models covered`, ['Item', esc(a.name), esc(b.name)], rows, 'side')}
+</section>
+<section id="models"><h2>Models covered</h2>
+<p>${esc(a.name)}: ${a.modelsCovered.length ? a.modelsCovered.map((n) => esc(n)).join(', ') : 'none listed'}.</p>
+<p>${esc(b.name)}: ${b.modelsCovered.length ? b.modelsCovered.map((n) => esc(n)).join(', ') : 'none listed'}.</p>
+</section>
+<section id="related"><h2>Related pages</h2>
+<p>${[a, b].map((c) => `<a href="/coding/${c.slug}/">${esc(c.name)} price and quota</a>`).join(', ')}. ${[a, b].filter((c) => c.official).map((c) => `<a href="/${c.official.product}/">${productOf(c.official.product).name} subscription vs API</a>`).join(', ')}</p>
+</section>
+${faqHtml(faq)}`;
+  PAGES.push({ url, title, description, h1: `${a.name} vs ${b.name}`, body, trail, graph: [pageNode({ url, title, description }), crumbsNode(trail), faqNode(faq)] });
+}
+
 // ---- /vs/ index
 {
   const url = '/vs/';
   const trail = [['Home', '/'], ['All comparisons', url]];
-  const title = `Plan vs Plan and Subscription vs API: All ${TOT.pairs} Comparisons`;
-  const description = `Every PlanVersus comparison in one table: ${VS.filter((v) => v.b !== 'api').length} Claude, ChatGPT and Google AI plan pairs and ${VS.filter((v) => v.b === 'api').length} subscription vs AI API relay pages, with US prices.`;
+  const title = `Plan vs Plan, Subscription vs API and Coding Plan: All ${TOT.pairs + CVS.length} Comparisons`;
+  const description = `Every PlanVersus comparison in one table: ${VS.filter((v) => v.b !== 'api').length} subscription plan pairs, ${VS.filter((v) => v.b === 'api').length} subscription vs AI API relay pages and ${CVS.length} coding plan pairs, with prices.`;
   const rows = VS.map((v) => {
     const a = planBySlug[v.a]; const b = v.b === 'api' ? null : planBySlug[v.b];
     const m = refModel(a.product);
     return `<tr data-vs="${v.slug}"><th scope="row">${vsLink(v)}</th>${td('Type', b ? (a.product === b.product ? 'same product' : 'cross-vendor') : 'subscription vs API', '')}${td('First, US / month', P.us(a), 'num')}${td('Second, US / month', b ? P.us(b) : `${M.med(m)} median relay`, 'num')}</tr>`;
   });
-  const body = `${answer(`<p>${TOT.pairs} comparisons built from Hvoy AI data: ${VS.filter((v) => v.b !== 'api').length} plan-against-plan pages and ${VS.filter((v) => v.b === 'api').length} subscription-against-API pages. Each gives US prices, the cheapest region and the AI API relay cost of the matching model family at ${USAGE_TEXT}. Example: ${esc(vsName(VS[0]))} is ${P.us(planBySlug[VS[0].a])} against ${VS[0].b === 'api' ? M.med(refModel(planBySlug[VS[0].a].product)) : P.us(planBySlug[VS[0].b])} a month.</p>`)}
+  const body = `${answer(`<p>${TOT.pairs + CVS.length} comparisons built from Hvoy AI data: ${VS.filter((v) => v.b !== 'api').length} plan-against-plan pages, ${VS.filter((v) => v.b === 'api').length} subscription-against-API pages and ${CVS.length} coding-plan pages. Example: ${esc(vsName(VS[0]))} is ${P.us(planBySlug[VS[0].a])} against ${VS[0].b === 'api' ? M.med(refModel(planBySlug[VS[0].a].product)) : P.us(planBySlug[VS[0].b])} a month.</p>`)}
 ${cta([[LINKS.compareHub, 'Coding plan comparisons on Hvoy AI']])}
 ${assumption()}
 <section id="all"><h2>All comparisons</h2>
-${table(`PlanVersus comparisons, ${TOT.pairs} pages, prices verified ${PLANS_DATE}`, ['Comparison', 'Type', 'First, US / month', 'Second, US / month'], rows)}
+${table(`PlanVersus comparisons, ${TOT.pairs + CVS.length} pages, prices verified ${PLANS_DATE}`, ['Comparison', 'Type', 'First, US / month', 'Second, US / month'], rows)}
+<h3>Coding plan comparisons</h3>
+${table(`Coding plan comparisons, ${CVS.length} pages, verified up to ${CODING_VERIFIED}`, ['Comparison', 'First price / month', 'Second price / month', 'Quota published'], CVS.map((v) => `<tr data-cvs="${v.slug}"><th scope="row"><a href="${v.url}">${esc(cvName(v))}</a></th>${td('First price / month', CP.price(codingByRef[v.a]), 'num')}${td('Second price / month', CP.price(codingByRef[v.b]), 'num')}${td('Quota published', `${quotaLines(codingByRef[v.a]).length + quotaLines(codingByRef[v.b]).length} figures`, 'num')}</tr>`))}
 <p>Only pairs the data supports get a page: both plans must have an official US web price, and a subscription-vs-API page needs a model with passing AI API relay offers.</p>
 </section>`;
-  PAGES.push({ url, title, description, h1: 'All plan comparisons', body, trail, graph: [pageNode({ url, title, description }, 'CollectionPage'), crumbsNode(trail), itemList('PlanVersus comparisons', VS.map((v) => [vsName(v), v.url]))] });
+  PAGES.push({ url, title, description, h1: 'All plan comparisons', body, trail, graph: [pageNode({ url, title, description }, 'CollectionPage'), crumbsNode(trail), itemList('PlanVersus comparisons', [...VS.map((v) => [vsName(v), v.url]), ...CVS.map((v) => [cvName(v), v.url])])] });
 }
 
 // ---- /method/
@@ -667,7 +936,7 @@ ${assumption()}
 </section>
 <section id="limits"><h2>What the data does not cover</h2>
 <ul>
-<li><strong>Coding-plan quotas.</strong> The usage each subscription includes is not in the data. PlanVersus does not estimate it, so no page claims a plan is "worth" its price in tokens; pages compare price at a fixed usage only.</li>
+<li><strong>Coding-plan prices and quotas.</strong> Taken from Hvoy AI's coding-plan data, verified up to ${CODING_VERIFIED}, covering ${CODING.length} plans from ${coding.sellers} sellers. A plan with no published price is shown as "—" and described as not published; a quota marked estimated in the data is labelled "estimated" on every page. Nothing is added where the data is silent.</li>
 <li><strong>Products without plan data.</strong> Only products with official-plan prices get pages. Codex has no separate plan entry in the data, so there is no Codex page; ChatGPT plans are covered as listed.</li>
 <li><strong>Exchange rates and taxes.</strong> One USD rate is used throughout; local taxes are as listed by region.</li>
 </ul>
@@ -727,12 +996,13 @@ put('llms.txt', `# ${BRAND}
 - Plans compared: ${TOT.plans} (${LIVE.map((p) => `${p.name} ${plansOf(p.key).length}`).join(', ')})
 - Regions with official prices: ${TOT.regions}
 - Models with relay costs: ${TOT.models}
-- Comparison pages: ${TOT.pairs}
+- Comparison pages: ${TOT.pairs + CVS.length}
 - Usage assumption: ${USAGE_TEXT}
 - Subscription prices verified: ${PLANS_DATE}
 - Relay price window: ${WINDOW.from} to ${WINDOW.to} (Asia/Shanghai)
 - USD rate: ¥${RATE} per $1 (${FX_DATE})
-- Coding-plan quotas: not in the data; not shown or estimated
+- Coding plans: ${CODING.length} from ${coding.sellers} sellers, ${CODING.filter(priced).length} with a published price
+- Coding plan comparisons: ${CVS.length}
 
 ## US prices (official web, per month)
 ${PLANS.map((p) => `- ${p.name}: ${usdP(p)}; cheapest region ${p.cheapest.countryName.en} ${F.local(p.cheapest)} (about ${F.usd(usdOf(p.cheapest))})`).join('\n')}
@@ -744,6 +1014,9 @@ ${MODELS.map((m) => `- ${m.name}: lowest ${lowM(m)}, median ${medM(m)} (${m.n} p
 - [Home: all plans and relay costs](${SITE}/)
 ${LIVE.map((p) => `- [${p.name} subscription vs API](${SITE}/${p.key}/)`).join('\n')}
 - [All comparisons](${SITE}/vs/)
+- [Coding plans](${SITE}/coding/)
+${CODING.map((c) => `- [${c.name}](${SITE}/coding/${c.slug}/)`).join('\n')}
+${CVS.map((v) => `- [${cvName(v)}](${abs(v.url)})`).join('\n')}
 ${VS.map((v) => `- [${vsName(v)}](${abs(v.url)})`).join('\n')}
 - [Method](${SITE}/method/)
 
