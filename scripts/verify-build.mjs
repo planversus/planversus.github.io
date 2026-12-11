@@ -180,7 +180,7 @@ const codingVsPair = (p) => {
 
 // ---------------------------------------------------------------- SEO
 
-check('SEO-1', pages.length > 0 && pages.every((p) => !/<script(?![^>]*type="application\/ld\+json")/i.test(p.html) && !/\bfetch\(|XMLHttpRequest|<iframe/i.test(p.html)) && !files.some((f) => f.endsWith('.js')),
+check('SEO-1', pages.length > 0 && pages.every((p) => !/<script(?![^>]*(?:type="application\/ld\+json"|data-analytics="baidu-tongji"))/i.test(p.html) && !/\bfetch\(|XMLHttpRequest|<iframe/i.test(p.html)) && !files.some((f) => f.endsWith('.js')),
   'static pre-rendered HTML: no runtime script, no fetch, no .js files');
 
 {

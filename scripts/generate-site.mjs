@@ -435,6 +435,15 @@ const layout = (pg) => `<!doctype html>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/styles.css">
 ${ld(pg.graph)}
+<script data-analytics="baidu-tongji">
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?a9d02f3b19c60a441eecaf658a376ab5";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
 </head>
 <body>
 <header class="masthead"><a class="brand" href="/">Plan<span>Versus</span></a>
